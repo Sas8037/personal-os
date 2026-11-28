@@ -9,11 +9,11 @@ Use this checklist to order implementation, verify running results and reference
 - Development environment and local HTTP preview support M1. Complete ENV-01 and ENV-02, then create the entry point in M1-01.1 through M1-01.4 before starting the server in ENV-03.1. After startup, run M1-01.5 and ENV-03.2 through ENV-03.4 against the initial page. Reuse that preview for frontend work while the full ENV-03 result is pending.
 - Select and record the verification browser and version and the desktop and narrow widths before any layout check. Complete ENV-03.5 after both views are reachable through the running launch and return flow.
 - Treat early markup and view-switching work in M1-05 through M1-08 as scaffolding until both paths are wired. Connect launch (M1-09) and return (M1-10) together in one authorized, runnable increment to the proposed frontend file. Expose the launcher and return control when both work. Verify M1-05.5, M1-06.4 through M1-06.6, M1-09.6 and M1-10.5 against that complete flow.
-- Original M1 ends when Personal OS opens to Workspace, Notes launches into an accurate empty view and the user can return to Workspace. The proposed implementation is `apps/web/index.html`, with dependency-free HTML, CSS and minimal JavaScript. Editing, saving, reopening, export and restore belong to the broader first functional workflow. [Proposed M1](TASKS-AND-IMPROVEMENTS.md#m1--workspace-and-empty-notes-view), [First functional milestone](../../README.md#first-functional-milestone).
-- Backend integration and GitHub Pages delivery each have separate prerequisites and exit criteria. Neither is an automatic prerequisite for original M1. The local preview serves frontend files over HTTP and has no application backend responsibilities. The backend sequence becomes concrete once a chosen workflow needs a service. GitHub Pages hosts the static frontend. Backend runtime and hosting are separate responsibilities.
+- The first M1 frontend checkpoint opens Personal OS to Workspace, launches Notes into an empty view and returns to Workspace. The proposed frontend is `apps/web/index.html`, with dependency-free HTML, CSS and minimal JavaScript. [Adopted M1 boundary](TASKS-AND-IMPROVEMENTS.md#m1--workspace-and-empty-notes-view).
+- Complete M1 delivery adds a minimal read-only API returning a synthetic empty Notes collection, local frontend/API verification, passing GitHub Actions checks and an inspected frontend artifact, and verified live GitHub Pages delivery connected to a separately hosted HTTPS API. The empty collection is integration scaffolding. Editing, persistence, reliable saving and data recovery belong to the [broader first functional workflow](../../README.md#first-functional-milestone).
 - Group order describes the intended sequence within each workstream. Follow explicit substep prerequisites across groups. Dependencies apply where the selected workflow, artifact or check requires them. Later groups do not authorize selecting tools, creating infrastructure or executing commands. Add implementation detail for M2–M13 when the relevant workflow, dependencies and acceptance criteria are sufficiently defined. Follow the timing and separate owner authorization requirements recorded for CP1–CP4. [Project-wide checkpoints](TASKS-AND-IMPROVEMENTS.md#project-wide-checkpoints).
-- **Open decisions.** The supplied M1 visual direction is recorded under M1 frontend implementation. The verification browser and version, preview command, desktop and narrow verification widths, backend approach and Pages deployment method remain undecided. Record the chosen preview directory, port, bind address and URL when defined. Persistence, hosting and Pages timing depend on the workflow or preview scope the owner selects. [Preview and unresolved decisions](TASKS-AND-IMPROVEMENTS.md#preview-and-unresolved-decisions).
-- **Existing outcomes.** Environment and preview cover the applicable subset of POS-005. M1 covers the first slice of POS-006 and relevant POS-004 and POS-005 work. Pages delivery maps to POS-007. Map any backend work to the workflow it supports, including POS-008 or POS-009 where saving or recovery actually requires it. POS-010 covers review of the combined first functional workflow. Checklist identifiers such as `ENV-01.1`, `M1-01.1`, `BE-01.1` and `PAGE-01.1` are local to this document. Preserve them in later updates and use existing POS IDs for cross-references. [Existing outcome details](TASKS-AND-IMPROVEMENTS.md#entry-details-and-evidence).
+- **Open decisions.** The M1 visual direction is recorded below. The verification environment, browser and version, preview command, and desktop and narrow widths remain open. Record the preview directory, port, bind address and URL when selected. Backend runtime, host, cost, public exposure of the synthetic endpoint, API details, and the deployment trigger and approval arrangement remain unresolved. Resolve each before its affected task. [Preview and unresolved decisions](TASKS-AND-IMPROVEMENTS.md#preview-and-unresolved-decisions).
+- **Existing outcomes.** POS-005 covers the applicable setup and verification work. M1 includes the Workspace and Notes entry slice of POS-006 and the relevant POS-004 visual and interaction direction. Actions artifact preparation and Pages delivery support POS-007. Map later saving and data recovery work to POS-008 and POS-009 as applicable. POS-010 covers review of the combined first functional workflow. Checklist identifiers such as `ENV-01.1`, `M1-01.1`, `BE-01.1` and `PAGE-01.1` are local to this document. Preserve them in later updates and use existing POS IDs for cross-references. [Existing outcome details](TASKS-AND-IMPROVEMENTS.md#entry-details-and-evidence).
 
 ## 3. Completion and evidence rules
 
@@ -242,11 +242,11 @@ Carry the color, typography and surface treatment into the Workspace → Notes �
   - [ ] M1-14.4 Confirm handlers register once.
   - [ ] M1-14.5 Remove unused state, duplicate styles and dead code.
   - [ ] M1-14.6 Clearly organize foundations, Workspace, Notes, responsive styles, HTML and navigation logic.
-  - [ ] M1-14.7 Confirm there are no required external resources or unintended network requests.
+  - [ ] M1-14.7 Confirm the first frontend checkpoint has no required external resources. During integration, verify that network requests match the agreed API scope.
 
 ### M1-15 — Final running-result pass
 
-**Expected result.** The running M1 journey is ready for owner inspection.
+**Expected result.** The running first M1 frontend checkpoint is ready for owner inspection.
 
 - [ ] Accept the M1-15 result.
   - [ ] M1-15.1 Start from a fresh load.
@@ -266,14 +266,14 @@ Apply the persistence checks below to the chosen workflow, including browser-onl
 
 The storage approach, restart procedure, competing-write policy and treatment of existing records and unsaved drafts during restoration remain open until chosen for the applicable workflow.
 
-Begin the numbered backend groups when an authorized workflow requires a service. Use that workflow to determine which contracts, failure cases and hosting checks apply. Empty-view M1 can finish independently.
+Use BE-01 through BE-04 to define and implement the synthetic read-only Notes API in separately authorized tasks. The local preview serves frontend files, and the API runs separately. Connect them after the frontend checkpoint and the API contract are ready. Gather local integration evidence in BE-05 and BE-06 before live Pages verification. Use BE-07 for the separate HTTPS host. Apply storage and real-data recovery checks only to later workflows that need them.
 
 ### BE-01 — Define the first responsibility
 
 **Expected result.** An existing outcome has a bounded service responsibility and identified failure and trust boundaries.
 
 - [ ] Accept the BE-01 result.
-  - [ ] BE-01.1 Identify the workflow requiring a backend.
+  - [ ] BE-01.1 Scope the M1 API to returning a synthetic empty Notes collection. Identify the workflow that needs the service for later slices.
   - [ ] BE-01.2 Distinguish browser persistence from owner-hosted services.
   - [ ] BE-01.3 Define the smallest server responsibility and its exclusions.
   - [ ] BE-01.4 Identify data ownership, trusted boundaries and relevant failure cases.
@@ -295,34 +295,34 @@ Begin the numbered backend groups when an authorized workflow requires a service
 **Expected result.** The workflow has explicit contracts and an implementable single-file task order.
 
 - [ ] Accept the BE-03 result.
-  - [ ] BE-03.1 Define records and stable identities.
-  - [ ] BE-03.2 Define required operations and request and response formats.
-  - [ ] BE-03.3 Define validation, error behavior and compatibility.
+  - [ ] BE-03.1 Define records and stable identities when the workflow needs them.
+  - [ ] BE-03.2 Define the required operations and request and response formats, including the agreed read-only Notes operation for M1.
+  - [ ] BE-03.3 Define validation, errors and compatibility. Specify how the frontend recognizes a valid empty response and detects an invalid response.
   - [ ] BE-03.4 Define save acknowledgment and behavior for stale or competing writes where relevant.
   - [ ] BE-03.5 Identify the concrete single-file implementation order.
 
 ### BE-04 — Implement behavior
 
-**Expected result.** Required server operations validate inputs, use selected storage and enforce access at trusted boundaries.
+**Expected result.** The M1 read-only API returns the agreed synthetic empty collection and handles unsupported requests. Apply storage, input validation and access controls as required by the selected workflow.
 
 - [ ] Accept the BE-04 result.
-  - [ ] BE-04.1 Implement the required server operations.
+  - [ ] BE-04.1 Implement the required server operations. Verify that the M1 read operation returns the agreed synthetic empty collection.
   - [ ] BE-04.2 Validate input.
-  - [ ] BE-04.3 Connect the selected storage.
+  - [ ] BE-04.3 Connect the selected storage for later workflows that require it.
   - [ ] BE-04.4 Enforce access restrictions at trusted boundaries.
   - [ ] BE-04.5 Return accurate success and failure results.
   - [ ] BE-04.6 Separate system behavior from transport and presentation.
 
 ### BE-05 — Integrate the frontend
 
-**Expected result.** The frontend uses the backend through focused interfaces and accurately presents operation and connection state.
+**Expected result.** The frontend uses the API through focused interfaces and shows accurate loading, empty and error states with usable return navigation.
 
 - [ ] Accept the BE-05 result.
   - [ ] BE-05.1 Configure the backend address without exposing secrets.
-  - [ ] BE-05.2 Connect the required operations through focused interfaces.
-  - [ ] BE-05.3 Display loading, success and failure accurately.
-  - [ ] BE-05.4 Preserve drafts during interrupted or failed operations.
-  - [ ] BE-05.5 Handle unavailable connections.
+  - [ ] BE-05.2 Connect the Notes request to the agreed local API through a focused interface. Connect additional operations as their workflows are defined.
+  - [ ] BE-05.3 Show loading while the request is pending and show the empty Notes state only after validating a successful empty response.
+  - [ ] BE-05.4 Preserve drafts during interrupted or failed operations in later workflows with editing.
+  - [ ] BE-05.5 Show an accurate error when the API is unavailable or returns an invalid response. Keep return navigation usable and support the agreed way to retry.
   - [ ] BE-05.6 Verify cross-origin behavior if applicable.
 
 ### BE-06 — Verify reliability
@@ -330,28 +330,28 @@ Begin the numbered backend groups when an authorized workflow requires a service
 **Expected result.** End-to-end evidence covers the supported workflow and its applicable failure and access cases.
 
 - [ ] Accept the BE-06 result.
-  - [ ] BE-06.1 Check valid and invalid requests and applicable access restrictions.
-  - [ ] BE-06.2 Exercise storage and connection failures.
-  - [ ] BE-06.3 Verify restart, preservation, retry and competing-write behavior where required.
+  - [ ] BE-06.1 Check valid and invalid requests and applicable access restrictions. Locally delay a valid empty response and verify the transition from loading to the confirmed empty state.
+  - [ ] BE-06.2 Test an unavailable API and an invalid response separately. Verify the error state and usable return navigation in both cases. Exercise storage failures when the workflow uses storage.
+  - [ ] BE-06.3 Restore a valid API response and verify that a retry reaches the confirmed empty state. Apply restart, preservation, write retry and competing-write checks to later workflows where required.
   - [ ] BE-06.4 Check logs and errors for secret exposure.
   - [ ] BE-06.5 Inspect the complete frontend and backend workflow.
 
-### BE-07 — Prepare owner-hosted operation
+### BE-07 — Prepare backend hosting
 
-**Expected result.** Where owner hosting is needed, the selected host has a repeatable operating and recovery procedure demonstrated before relying on real data.
+**Expected result.** The M1 API is reachable over HTTPS on a separate host with verified access and exposure. Later real-data workflows need demonstrated repeatable operation and data recovery.
 
-- [ ] Accept the BE-07 result when owner hosting is required.
+- [ ] Accept the BE-07 result when backend hosting is required.
   - [ ] BE-07.1 Select the host when the workflow and its operating requirements are defined and selection is authorized.
   - [ ] BE-07.2 Define installation, configuration and startup.
-  - [ ] BE-07.3 Define backup, restore, update and recovery.
-  - [ ] BE-07.4 Verify access arrangements.
+  - [ ] BE-07.3 Define update and operational recovery procedures. Include data backup and restoration for later workflows that require them.
+  - [ ] BE-07.4 Verify access arrangements, including HTTPS and approved exposure for the hosted M1 API.
   - [ ] BE-07.5 Demonstrate recovery before relying on real data.
 
 ## 7. GitHub Pages preparation and publication
 
-Pages hosts the static frontend. A preview that needs an application backend depends on a separately hosted service and verification of that connection. Publication requires an approved scope, an inspected artifact and authorization covering the delivery effects. [Git workflow and standing publication authorization](../development/GIT-WORKFLOW.md#standing-publication-authorization).
+Pages hosts the static frontend. For M1, the browser must reach the separately hosted HTTPS API from the live Pages origin. Use GitHub Actions for the agreed checks and frontend artifact preparation. Publication requires an approved scope, an inspected artifact and authorization covering the delivery effects. [Git workflow and standing publication authorization](../development/GIT-WORKFLOW.md#standing-publication-authorization).
 
-Complete PAGE-03.5 before building or verifying the artifact. Identify any required build inputs, commands and outputs. If artifact preparation depends on delivery configuration in PAGE-04, prepare that configuration through a separately scoped task. Inspect the artifact before applying any configuration that would publish it. Before publication, complete PAGE-06.1 and PAGE-06.2 by defining how to correct or withdraw the preview and confirming that user data stays separate.
+Complete PAGE-03.5 before building or verifying the artifact. Identify any required build inputs, commands and outputs. Verify the hosted HTTPS endpoint and its approved exposure before preparing the final M1 artifact with the intended API connection. Prepare the required verification and delivery configuration through separate single-file tasks. Inspect the artifact before applying any configuration that would publish it. Before publication, complete PAGE-06.1 and PAGE-06.2 by defining how to correct or withdraw the preview and confirming that user data stays separate.
 
 Immediately before the publication trigger in PAGE-05.1, verify the actual artifact, intended audience, permitted backend connections and data exposure, and explicit authorization for that trigger. Apply this check to any action that deploys the site, including a push or configuration change. Perform PAGE-05.2 through PAGE-05.7 after deployment. Run the recovery exercise in PAGE-06.3 only when separately authorized.
 
@@ -362,8 +362,8 @@ Immediately before the publication trigger in PAGE-05.1, verify the actual artif
 - [ ] Accept the PAGE-01 result.
   - [ ] PAGE-01.1 Choose preview timing and the capabilities to demonstrate.
   - [ ] PAGE-01.2 Define non-sensitive or synthetic preview content.
-  - [ ] PAGE-01.3 Label unavailable persistence and recovery accurately, including draft-loss limits if applicable.
-  - [ ] PAGE-01.4 Decide whether the preview is static-only or connects to a separately hosted backend.
+  - [ ] PAGE-01.3 Describe M1 as a synthetic, read-only preview. For later previews, label available persistence and recovery accurately, including draft-loss limits if applicable.
+  - [ ] PAGE-01.4 Include a separately hosted HTTPS API in the M1 preview scope. Decide whether later previews need a backend as their scope is defined.
 
 ### PAGE-02 — Select publication arrangement
 
@@ -389,11 +389,11 @@ Immediately before the publication trigger in PAGE-05.1, verify the actual artif
 
 ### PAGE-04 — Implement delivery configuration
 
-**Expected result.** The selected arrangement has the necessary delivery configuration and verified artifact scope and permissions.
+**Expected result.** Agreed GitHub Actions checks pass and produce an inspectable frontend artifact tied to its source revision. The selected delivery arrangement has verified permissions and artifact scope.
 
 - [ ] Accept the PAGE-04 result.
-  - [ ] PAGE-04.1 Author necessary configuration or workflows through separate single-file tasks.
-  - [ ] PAGE-04.2 Verify artifact and publication permissions.
+  - [ ] PAGE-04.1 Author GitHub Actions checks, frontend artifact preparation and any delivery configuration through separately scoped single-file tasks.
+  - [ ] PAGE-04.2 Record the passing Actions run and inspect the frontend artifact for the intended source revision. Verify artifact and publication permissions.
   - [ ] PAGE-04.3 Inspect which files and audiences the deployment includes.
   - [ ] PAGE-04.4 Limit configuration to what the selected arrangement requires.
 
@@ -406,8 +406,8 @@ Immediately before the publication trigger in PAGE-05.1, verify the actual artif
   - [ ] PAGE-05.2 Verify the live URL and deployed revision.
   - [ ] PAGE-05.3 Check launch, navigation, refresh and relative assets in the live preview.
   - [ ] PAGE-05.4 Inspect console output, layouts and keyboard behavior.
-  - [ ] PAGE-05.5 Investigate origin and storage implications before claiming persistence.
-  - [ ] PAGE-05.6 Verify separately hosted backend connections where applicable.
+  - [ ] PAGE-05.5 Investigate origin and storage implications when a later preview claims persistence.
+  - [ ] PAGE-05.6 From the live Pages site, verify the browser reaches the separately hosted HTTPS API and displays the empty Notes state after a valid response.
   - [ ] PAGE-05.7 Record separate evidence for repository push, deployment and running browser behavior.
 
 ### PAGE-06 — Define recovery
@@ -421,23 +421,23 @@ Immediately before the publication trigger in PAGE-05.1, verify the actual artif
 
 ## 8. Workstream acceptance summaries
 
-Passing one workstream does not complete another. Use each summary to review the workstream's required results, evidence and owner acceptance.
+Complete M1 delivery requires owner acceptance of the first frontend checkpoint, the local frontend and API integration, the passing Actions checks and inspected artifact, and the live Pages journey connected to its HTTPS API. Review each result with its own evidence, including the reproducible local preview.
 
 ### Local preview readiness
 
 - [ ] Owner accepts a reproducible HTTP preview in the named environment, with the command, served directory, port, URL and visibility recorded. Evidence covers entry and relative resources, refresh, console and network checks, desktop and narrow inspection, and server stop and restart. Apply ENV-04 only if the chosen work requires it.
 
-### Original M1 frontend behavior
+### First M1 frontend checkpoint
 
 - [ ] Owner accepts the running journey. Personal OS opens to Workspace. The Notes launcher opens an accurate empty view from both pointer and keyboard. Return restores Workspace and launcher focus, and hidden controls stay out of the tab order. Evidence covers repeated navigation, desktop and narrow layouts, increased zoom, visible focus, console and network checks, preservation of existing work, and the owner's acceptance of this scope.
 
-### Backend integration when implemented
+### Local frontend and API integration
 
-- [ ] Owner accepts the chosen end-to-end workflow with evidence for contracts, applicable access restrictions, storage, accurate frontend feedback, and preservation through relevant failures. Include startup, restart, retry, competing writes and host operation or recovery as required by the workflow.
+- [ ] Owner accepts the local integrated M1 journey at the agreed desktop and narrow widths. Evidence covers pointer and keyboard operation, focus and return navigation, loading to a valid empty response, unavailable API and invalid responses, and successful retry. For later workflows, verify applicable contracts, access restrictions, storage, preservation through failures, restart, competing writes and real-data recovery.
 
-### GitHub Pages delivery when implemented
+### GitHub Actions and Pages delivery
 
-- [ ] Owner accepts the authorized live artifact at its verified URL and revision. Evidence covers preview scope and exposure, live interaction and layout, accurate persistence or recovery claims, any separately hosted backend connection and the applicable correction or withdrawal procedure.
+- [ ] Owner accepts the passing Actions checks, inspected frontend artifact, and authorized live Pages delivery at its verified URL and deployed revision. Evidence covers preview scope and exposure, the live Workspace and Notes journey, layouts and keyboard behavior, the browser connection to the separately hosted HTTPS API, and the applicable correction or withdrawal procedure.
 
 ## 9. Evidence and owner-acceptance references
 
