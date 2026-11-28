@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal OS</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --text: #f7f8ff;
+      --context: #b9c8e4;
+      --navy: #0b1430;
+      --gutter: clamp(1rem, 4vw, 3rem);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font: 1rem/1.5 system-ui, sans-serif;
+      background-color: #202968;
+      background-image:
+        radial-gradient(ellipse at 88% 20%, rgb(195 62 164 / 45%), transparent 44%),
+        radial-gradient(ellipse at 70% 66%, rgb(111 71 219 / 62%), transparent 56%),
+        radial-gradient(ellipse at 13% 87%, rgb(38 87 225 / 74%), transparent 59%),
+        linear-gradient(145deg, #111c55, #223b9e 52%, #251747);
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 1.25rem;
+      padding: 0.625rem var(--gutter);
+      background: var(--navy);
+      border-bottom: 1px solid rgb(185 200 228 / 20%);
+      font-size: 0.875rem;
+    }
+
+    .brand {
+      font-weight: 650;
+    }
+
+    .context {
+      color: var(--context);
+    }
+
+    main {
+      padding: clamp(2rem, 7vw, 5rem) var(--gutter);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 3.25rem);
+      font-weight: 650;
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <span class="brand">Personal OS</span>
+    <span class="context">Workspace</span>
+  </header>
+  <main>
+    <h1>Workspace</h1>
+  </main>
+</body>
+</html>
