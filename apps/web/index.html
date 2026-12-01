@@ -7,10 +7,25 @@
   <style>
     :root {
       color-scheme: dark;
-      --text: #f7f8ff;
-      --context: #b9c8e4;
-      --navy: #0b1430;
-      --gutter: clamp(1rem, 4vw, 3rem);
+      --color-text: #f7f8ff;
+      --color-secondary: #b9c8e4;
+      --color-surface: #0b1430;
+      --color-border: rgb(185 200 228 / 20%);
+      --color-accent: #ffd481;
+      --color-wallpaper: #202968;
+
+      --font-sans: system-ui, sans-serif;
+      --font-label: 0.875rem;
+      --font-title: clamp(2rem, 6vw, 3.25rem);
+      --font-weight-emphasis: 650;
+      --line-body: 1.5;
+      --line-title: 1.12;
+
+      --space-tight: 0.25rem;
+      --space-compact: 0.625rem;
+      --space-group: 1.25rem;
+      --page-gutter: clamp(1rem, 4vw, 3rem);
+      --workspace-inset: clamp(2rem, 5vw, 4.5rem);
     }
 
     *,
@@ -20,11 +35,13 @@
     }
 
     body {
-      min-height: 100vh;
+      min-block-size: 100vh;
+      min-block-size: 100svh;
       margin: 0;
-      color: var(--text);
-      font: 1rem/1.5 system-ui, sans-serif;
-      background-color: #202968;
+      color: var(--color-text);
+      font: 1rem/var(--line-body) var(--font-sans);
+      overflow-wrap: anywhere;
+      background-color: var(--color-wallpaper);
       background-image:
         radial-gradient(ellipse at 88% 20%, rgb(195 62 164 / 45%), transparent 44%),
         radial-gradient(ellipse at 70% 66%, rgb(111 71 219 / 62%), transparent 56%),
@@ -32,46 +49,59 @@
         linear-gradient(145deg, #111c55, #223b9e 52%, #251747);
     }
 
+    :focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 3px;
+    }
+
+    .page-gutters {
+      padding-inline: var(--page-gutter);
+    }
+
     .top-bar {
+      background: var(--color-surface);
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .top-bar-content {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      gap: 0.25rem 1.25rem;
-      padding: 0.625rem var(--gutter);
-      background: var(--navy);
-      border-bottom: 1px solid rgb(185 200 228 / 20%);
-      font-size: 0.875rem;
+      gap: var(--space-tight) var(--space-group);
+      padding-block: var(--space-compact);
+      font-size: var(--font-label);
     }
 
     .brand {
-      font-weight: 650;
+      font-weight: var(--font-weight-emphasis);
     }
 
     .context {
-      color: var(--context);
+      color: var(--color-secondary);
     }
 
-    main {
-      padding: clamp(2rem, 7vw, 5rem) var(--gutter);
+    .workspace {
+      padding-block: var(--workspace-inset);
     }
 
-    h1 {
+    .workspace-title {
       margin: 0;
-      font-size: clamp(2rem, 6vw, 3.25rem);
-      font-weight: 650;
-      line-height: 1.1;
+      font-size: var(--font-title);
+      font-weight: var(--font-weight-emphasis);
+      line-height: var(--line-title);
       letter-spacing: -0.035em;
-      overflow-wrap: anywhere;
     }
   </style>
 </head>
 <body>
   <header class="top-bar">
-    <span class="brand">Personal OS</span>
-    <span class="context">Workspace</span>
+    <div class="top-bar-content page-gutters">
+      <span class="brand">Personal OS</span>
+      <span class="context">Workspace</span>
+    </div>
   </header>
-  <main>
-    <h1>Workspace</h1>
+  <main class="workspace page-gutters" aria-labelledby="workspace-title">
+    <h1 class="workspace-title" id="workspace-title">Workspace</h1>
   </main>
 </body>
 </html>
