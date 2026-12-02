@@ -11,7 +11,7 @@ Use this checklist to order implementation, verify running results and reference
 - Treat early markup and view-switching work in M1-05 through M1-08 as scaffolding until both paths are wired. Connect launch (M1-09) and return (M1-10) together in one authorized, runnable increment to the proposed frontend file. Expose the launcher and return control when both work. Verify M1-05.5, M1-06.4 through M1-06.6, M1-09.6 and M1-10.5 against that complete flow.
 - The first M1 frontend checkpoint opens Personal OS to Workspace, launches Notes into an empty view and returns to Workspace. The proposed frontend is `apps/web/index.html`, with dependency-free HTML, CSS and minimal JavaScript. [Adopted M1 boundary](TASKS-AND-IMPROVEMENTS.md#m1--workspace-and-empty-notes-view).
 - Complete M1 delivery adds a minimal read-only API returning a synthetic empty Notes collection, local frontend/API verification, passing GitHub Actions checks and an inspected frontend artifact, and verified live GitHub Pages delivery connected to a separately hosted HTTPS API. The empty collection is integration scaffolding. Editing, persistence, reliable saving and data recovery belong to the [broader first functional workflow](../../README.md#first-functional-milestone).
-- Group order describes the intended sequence within each workstream. Follow explicit substep prerequisites across groups. Dependencies apply where the selected workflow, artifact or check requires them. Later groups do not authorize selecting tools, creating infrastructure or executing commands. The [M2 session-writing checklist](#10-m2-session-writing) plans the proposed M2 scope. Add implementation detail for M3–M13 when the relevant workflow, dependencies and acceptance criteria are sufficiently defined. Follow the timing and separate owner authorization requirements recorded for CP1–CP4. [Project-wide checkpoints](TASKS-AND-IMPROVEMENTS.md#project-wide-checkpoints).
+- Group order describes the intended sequence within each workstream. Follow explicit substep prerequisites across groups. Dependencies apply where the selected workflow, artifact or check requires them. Later groups do not authorize selecting tools, creating infrastructure or executing commands. The [M2 session-writing checklist](#10-m2-session-writing) and [M3 reliable-saving checklist](#11-m3-reliable-saving) detail the proposed scope for those milestones. Add implementation detail for M4–M13 when the relevant workflow, dependencies and acceptance criteria are sufficiently defined. Follow the timing and separate owner authorization requirements recorded for CP1–CP4. [Project-wide checkpoints](TASKS-AND-IMPROVEMENTS.md#project-wide-checkpoints).
 - **Open decisions.** The visual direction and tested local preview arrangement are recorded below. Supported environments beyond this checkpoint remain open. Backend runtime, source file, API contract and retry behavior, hosting provider, cost, availability, exposure, Pages source, deployment method, trigger and approval arrangement remain unresolved. Resolve each before its affected task. [Preview and unresolved decisions](TASKS-AND-IMPROVEMENTS.md#preview-and-unresolved-decisions).
 - **Existing outcomes.** POS-005 covers the applicable setup and verification work. M1 includes the Workspace and Notes entry slice of POS-006 and the relevant POS-004 visual and interaction direction. Actions artifact preparation and Pages delivery support POS-007. Map later saving and data recovery work to POS-008 and POS-009 as applicable. POS-010 covers review of the combined first functional workflow. Checklist identifiers such as `ENV-01.1`, `M1-01.1`, `BE-01.1` and `PAGE-01.1` are local to this document. Preserve them in later updates and use existing POS IDs for cross-references. [Existing outcome details](TASKS-AND-IMPROVEMENTS.md#entry-details-and-evidence).
 
@@ -457,6 +457,10 @@ Complete M1 delivery requires owner acceptance of the first frontend checkpoint,
 
 - [ ] Owner accepts the running session-writing workflow. Evidence shows that the user can create, select, edit and distinguish multiple notes with stable identities at the agreed desktop and narrow widths using a pointer or keyboard. Drafts stay separate and survive note switches and same-page Workspace returns. The session-only notice explains draft loss on refresh or tab close, and a fresh page starts a new session. Any retained M1 read-only requests leave drafts intact. Record the tested revision, scope, evidence limits and owner decision. CP1 follows M2 and requires separate authorization before M3 persistence work.
 
+### M3 reliable saving
+
+- [ ] Owner accepts the demonstrated save → defined full restart → reopen workflow in the chosen environment. Evidence shows that save status reflects the actual committed revision, unsaved edits and prior committed data are preserved through the relevant failures, stale and competing writes follow the chosen policy, and retry saves the intended version. Reopening restores the last successfully committed notes. Record the supported scope, version, actual checks and evidence limits. CP2 remains separately authorized and precedes export or restore implementation and claims of reliable saving. Restart evidence does not establish backup or power-loss protection.
+
 ## 9. Evidence and owner-acceptance references
 
 - With a completion mark, reference the checklist ID or workstream summary, the report or working revision, the executed checks and relevant environment and limitations, and the owner's exact acceptance reference. Reuse a report reference across related steps where its scope supports each one.
@@ -658,3 +662,201 @@ M2 creates and edits drafts in memory for the active page. [M3 covers reliable s
   - [ ] M2-15.4 Present the full M2 scope and the explicitly temporary behavior for the owner’s acceptance decision.
   - [ ] M2-15.5 Apply only specifically authorized completion marks in a separate tracker task and attach the owner-decision reference.
   - [ ] M2-15.6 Prepare the CP1 review handoff for separate authorization after M2. Record that persistence work remains subject to the CP1 timing in the roadmap.
+
+## 11. M3 reliable saving
+
+The [proposed M3 roadmap outcome](TASKS-AND-IMPROVEMENTS.md#m3--reliable-saving) uses POS-005 for storage and verification decisions and POS-008 for save and restart behavior. [POS outcome details](TASKS-AND-IMPROVEMENTS.md#pos-004pos-010--first-milestone-outcomes). M3 implementation depends on the owner-accepted M2 editing result. CP1 follows M2 and precedes persistence implementation. CP2 follows M3 and precedes M4 export or restore implementation and claims of reliable saving. Each checkpoint requires separate owner authorization. [Project-wide checkpoints](TASKS-AND-IMPROVEMENTS.md#project-wide-checkpoints).
+
+Storage method, save behavior, conflict policy, supported environment, full restart procedure and preview scope remain open for owner decision. If the chosen storage path uses a service, apply the relevant [BE-05 integration checks](#be-05--integrate-the-frontend) and [BE-06 reliability checks](#be-06--verify-reliability). Each implementation change requires its own authorized single-file task.
+
+### M3-01 — Scope and prerequisites
+
+**Expected result.** The owner can review the M3 boundary, its dependencies, and what will count as evidence.
+
+- [ ] Accept the M3-01 result.
+  - [ ] M3-01.1 Link the M3 roadmap and POS-008. Use POS-005 for persistence and verification decisions and the accepted M2 result for the editing baseline.
+  - [ ] M3-01.2 Verify that M2 can create, select, and edit separate notes with stable IDs and retain drafts during navigation.
+  - [ ] M3-01.3 Record the separately authorized CP1 review and its disposition after M2. Resolve blockers relevant to persistence before beginning M3 implementation.
+  - [ ] M3-01.4 Define the M3 user journey: edit multiple notes, save, perform the defined full restart, and reopen the last successfully committed content.
+  - [ ] M3-01.5 List the required failure cases: an edit during a save, a rejected write, a late or stale result, a competing write, and a successful retry.
+  - [ ] M3-01.6 Reserve export and restore for M4. Keep CP2 after M3 and before export or restore implementation and claims of reliable saving.
+
+### M3-02 — Persistence and supported-environment decisions
+
+**Expected result.** The persistence method, support boundary, and rationale are recorded before affected code is assigned.
+
+- [ ] Accept the M3-02 result.
+  - [ ] M3-02.1 Inventory the editor, available verification tools, and actual runtime environment after M2.
+  - [ ] M3-02.2 Under POS-005, compare at least localStorage and IndexedDB for the workload, failure behavior, consistency, concurrent writers, inspection, and maintenance.
+  - [ ] M3-02.3 If an owner-hosted service is proposed, compare what it adds and what startup, access, and failure checks it requires. Reference the applicable BE steps.
+  - [ ] M3-02.4 Record the owner’s selected persistence method and the reason for it. Keep toolchain, hosting, and deployment decisions scoped to the selected path.
+  - [ ] M3-02.5 Define the supported browser and OS, storage origin and profile, data mode, and any backend or network conditions the milestone will claim.
+  - [ ] M3-02.6 Decide how to verify storage availability and write failure in that environment. Identify methods that require simulation or cannot be observed directly.
+
+### M3-03 — Note records and ownership
+
+**Expected result.** Draft and committed records each have one owner, and persisted records contain the intended note data.
+
+- [ ] Accept the M3-03 result.
+  - [ ] M3-03.1 Keep editor draft ownership with Notes and define where committed records live. Workspace retains only its own view state.
+  - [ ] M3-03.2 Preserve the M2 note ID across edits, successful saves, and reopen. Define behavior for equal or empty display titles without changing identity.
+  - [ ] M3-03.3 Choose the minimum persisted fields and any order needed to reopen and select the same notes.
+  - [ ] M3-03.4 Define the minimum record-format identifier and validation rules, including required fields, malformed values, and duplicate IDs.
+  - [ ] M3-03.5 Decide how unsupported format versions and partial or unreadable records are surfaced and handled without silently resetting stored data.
+  - [ ] M3-03.6 Specify which UI details, if any, persist. Keep save correctness independent of incidental focus, view state, or selection restoration.
+
+### M3-04 — Write contract and success boundary
+
+**Expected result.** The caller can tell which version was committed and which outcomes leave durability uncertain.
+
+- [ ] Accept the M3-04 result.
+  - [ ] M3-04.1 Define the exact draft snapshot, note IDs, and version or equivalent identity included in a save request.
+  - [ ] M3-04.2 Define the write unit and success boundary: what is committed together, what can succeed separately, and what the user will see for either result.
+  - [ ] M3-04.3 Specify an acknowledgment that identifies the committed version. Report Saved only after the selected persistence path establishes success for that version.
+  - [ ] M3-04.4 Define outcomes for validation errors, unavailable storage, stale writes, collisions, and interrupted or uncertain acknowledgments.
+  - [ ] M3-04.5 Require a failed or unacknowledged write to leave the draft available. Define how the prior committed data is protected and what must be verified before reporting it as intact.
+  - [ ] M3-04.6 Apply the relevant BE-05 and BE-06 checks if the chosen path uses a service. Preserve the M1 read-only and M2 editing behavior where it still applies.
+
+### M3-05 — Read and reopen contract
+
+**Expected result.** Reopening loads validated committed records and distinguishes the actual reason for missing data.
+
+- [ ] Accept the M3-05 result.
+  - [ ] M3-05.1 Define how the application determines whether the store is new, empty, unavailable, unreadable, or populated.
+  - [ ] M3-05.2 Define the initial read and any loading state so an incomplete or failed read is never presented as an empty library.
+  - [ ] M3-05.3 Validate record identity, required content, and the expected format before exposing records for editing.
+  - [ ] M3-05.4 Preserve the existing store on load failure. Avoid writing an empty replacement or rebuilding over unreadable data.
+  - [ ] M3-05.5 Define what can be retried after the store becomes available and what needs a clearly explained follow-up or manual intervention.
+  - [ ] M3-05.6 Define the initial list order and selection after reopening according to the chosen policy. Demonstrate that duplicate display titles still identify distinct notes.
+
+### M3-06 — Save interaction and status
+
+**Expected result.** A user can tell what needs saving, what is pending, and what was actually saved.
+
+- [ ] Accept the M3-06 result.
+  - [ ] M3-06.1 Record the owner’s decision on how a save is triggered, its scope, and any shortcuts. Explicit Save is a proposed small baseline.
+  - [ ] M3-06.2 Specify behavior for a new draft, an unchanged committed note, a changed note, and a note with an empty but valid title or body.
+  - [ ] M3-06.3 Define clear Unsaved, Saving if applicable, Saved, and Save failed states. Define how conflict or uncertain outcomes are communicated.
+  - [ ] M3-06.4 Use a native, clearly labeled save control where relevant. Define the enabled or disabled conditions and visible feedback.
+  - [ ] M3-06.5 Define what the interface shows when a save succeeds for one note while another note still has unsaved edits.
+  - [ ] M3-06.6 Check that status is next to the relevant note or save action, is announced appropriately, and remains understandable without relying on color.
+
+### M3-07 — Multiple notes and in-page navigation
+
+**Expected result.** Saving and navigation target the intended note and keep unrelated drafts intact.
+
+- [ ] Accept the M3-07 result.
+  - [ ] M3-07.1 Create and edit multiple synthetic notes with distinct IDs and visually distinguishable fixture content.
+  - [ ] M3-07.2 Save the selected note or the agreed batch. Verify that the correct IDs and content are committed.
+  - [ ] M3-07.3 Verify that an unsaved edit to another note survives selection changes, a save elsewhere, and same-page return through Workspace.
+  - [ ] M3-07.4 Keep editor text, list labels, active selection, and the save status aligned with the correct note when switching quickly.
+  - [ ] M3-07.5 Define how a previously saved draft becomes dirty again after editing or clearing content, and how reverting to its committed value is handled.
+  - [ ] M3-07.6 Verify that repeating the same save request does not create duplicate note identities or falsely mark neighboring drafts as saved.
+
+### M3-08 — Edits during a pending save and stale results
+
+**Expected result.** A result can affect only the draft and revision it belongs to.
+
+- [ ] Accept the M3-08 result.
+  - [ ] M3-08.1 Define how the system recognizes a save started for an earlier draft or selection.
+  - [ ] M3-08.2 Capture the requested content before the write starts. Use the same identity when interpreting its outcome.
+  - [ ] M3-08.3 Edit the note while an earlier save is pending and confirm the older acknowledgment does not clear the newer draft’s Unsaved state.
+  - [ ] M3-08.4 Switch to another note or Workspace during a pending save. Confirm late success or failure never overwrites the visible draft or steals focus.
+  - [ ] M3-08.5 Exercise delayed or reversed completion order using the selected path or a controlled simulation. Verify the committed version follows the chosen write policy.
+  - [ ] M3-08.6 Where saving is synchronous in the chosen path, record which timing cases are inapplicable and explain what stale state or competing-context mechanisms still need testing.
+
+### M3-09 — Competing writes and conflicts
+
+**Expected result.** Concurrent changes follow a defined policy with observable results and preserved drafts.
+
+- [ ] Accept the M3-09 result.
+  - [ ] M3-09.1 Identify credible competing writers, such as independent tabs, windows, or sessions using the same store. State which contexts are supported.
+  - [ ] M3-09.2 Obtain the owner’s decision on the competing-write policy and how a user sees or resolves a conflict. Document any constrained support.
+  - [ ] M3-09.3 Define how incompatible or stale writes are detected or prevented at the commit boundary and how the application confirms the actual committed state.
+  - [ ] M3-09.4 Use two relevant contexts with the same note baseline to exercise a competing write and verify that the stored result follows the policy.
+  - [ ] M3-09.5 Verify that a rejected or losing write keeps its draft visible and cannot silently replace the winning committed version.
+  - [ ] M3-09.6 Check that retry against newer committed data follows the agreed resolution policy. Record any concurrency situation the selected design cannot prove or support.
+
+### M3-10 — Failed writes and retry
+
+**Expected result.** A failed save is visible, preserves what can be preserved, and supports a verifiable recovery path.
+
+- [ ] Accept the M3-10 result.
+  - [ ] M3-10.1 Start with a successfully committed note, make an identifiable change, and exercise the relevant storage-denied, unavailable, rejected, or quota failure cases.
+  - [ ] M3-10.2 Confirm the error status is accurate and that the edited draft remains available and can still be navigated or edited.
+  - [ ] M3-10.3 Verify through the most direct supported check that a failed write preserves the prior committed data. Identify any simulated part of the test.
+  - [ ] M3-10.4 Define handling when the client cannot tell if a write committed. Recheck stored state or follow the chosen recovery policy before displaying Saved.
+  - [ ] M3-10.5 Restore normal conditions, confirm which draft revision Retry will attempt, then verify that successful retry commits that content and updates the correct status.
+  - [ ] M3-10.6 Repeat a relevant failure during retry. Confirm the draft remains available and the interface reports the actual outcome without duplicating writes or notes.
+
+### M3-11 — Defined full restart and ordinary reopen
+
+**Expected result.** The last successfully saved notes reopen after a verified full restart in the claimed environment.
+
+- [ ] Accept the M3-11 result.
+  - [ ] M3-11.1 Record the owner-approved restart procedure and the exact browser profile, origin, launch method, and supporting services it applies to.
+  - [ ] M3-11.2 Use identifiable synthetic fixtures. Save multiple notes successfully and record the acknowledged IDs and committed text before shutdown.
+  - [ ] M3-11.3 Perform the defined full application restart. Document the concrete stop and relaunch actions and relevant checks. A page refresh alone does not satisfy this step.
+  - [ ] M3-11.4 Reopen Notes via the normal Workspace path. Verify IDs, titles, body text, and any agreed list order against the acknowledged version.
+  - [ ] M3-11.5 Follow a previously saved note with a failed or deliberately unsaved edit. Use the defined restart to verify the persisted result is the last successful commit.
+  - [ ] M3-11.6 Repeat the combined save, restart, and reopen journey for both the ordinary success path and the successful retry path. Record which environments were actually exercised.
+
+### M3-12 — Data boundaries and recovery limits
+
+**Expected result.** The milestone’s claims match the storage behavior and its demonstrated scope.
+
+- [ ] Accept the M3-12 result.
+  - [ ] M3-12.1 State where committed notes live and what the selected browser profile, origin, or service boundary means for use.
+  - [ ] M3-12.2 Describe the expected behavior and user guidance after profile loss, site-data clearing, storage eviction, device loss, or the relevant service loss cases.
+  - [ ] M3-12.3 Distinguish the lifetime of unsaved drafts from the lifetime of acknowledged commits. Identify any navigation or close warning as an explicit interaction decision.
+  - [ ] M3-12.4 Verify that the user can understand what was saved and what would be lost after a relevant interruption.
+  - [ ] M3-12.5 Keep restart evidence separate from power-loss tolerance, device recovery, backup guarantees, and M4 export or restore.
+  - [ ] M3-12.6 Use synthetic data in acceptance tests. Any preview or use involving personal data or a new exposure remains a separate scope decision.
+
+### M3-13 — File scope and implementation sequence
+
+**Expected result.** Each authorized change is coherent and names its own permitted file.
+
+- [ ] Accept the M3-13 result.
+  - [ ] M3-13.1 Inspect the accepted M2 result, current entry points, and any files that would need to change for the selected storage path.
+  - [ ] M3-13.2 Plan a thin save and load boundary that separates UI state from persistence while fitting the actual codebase and workload.
+  - [ ] M3-13.3 Name the permitted file, dependencies, expected result, and evidence for each implementation task before it begins.
+  - [ ] M3-13.4 Split a new module, configuration, manifest, test file, or deployment change into its own task where needed.
+  - [ ] M3-13.5 Keep a runnable increment honest throughout the sequence. Expose a save control only once its required save path and accurate status work together.
+  - [ ] M3-13.6 Reuse the available test environment where it covers the requirements. Scope any new tooling decisions before installing or committing it.
+
+### M3-14 — Browser and accessibility verification
+
+**Expected result.** The combined workflow remains usable and honest at both agreed sizes.
+
+- [ ] Accept the M3-14 result.
+  - [ ] M3-14.1 Record the tested revision, browser and OS, profile and origin, storage or service path, and actual preview commands.
+  - [ ] M3-14.2 At desktop width, use a pointer to edit and save multiple notes, verify status, and reopen the committed content after the defined restart.
+  - [ ] M3-14.3 At narrow width, verify the applicable editing, saving, error, retry, and reopening journeys without clipped controls or hidden status.
+  - [ ] M3-14.4 Use only the keyboard to save and recover from a failed save. Verify reachability, focus after status changes, and clear feedback.
+  - [ ] M3-14.5 Verify title and body fidelity with multiline, Unicode, empty, and duplicate-title synthetic notes. Check Console and Network for unintended activity where relevant.
+  - [ ] M3-14.6 Repeat the M1 launch and return and M2 draft-navigation checks on the same candidate revision. Document any relevant regression and recheck after correction.
+
+### M3-15 — Evidence and publication, if authorized
+
+**Expected result.** The review separates observed behavior, simulations, publication, and live validation.
+
+- [ ] Accept the M3-15 result.
+  - [ ] M3-15.1 Build a compact evidence matrix giving the expected and observed result for ordinary save, pending edits, failed write, retry, stale response, collision, and full restart.
+  - [ ] M3-15.2 Identify which cases used real storage, which were induced or simulated, and which restart actions were performed manually. Record the limits of each result.
+  - [ ] M3-15.3 Record remaining unsupported cases, blockers, and material behavior that could not be reproduced. Keep their checks open.
+  - [ ] M3-15.4 Before any authorized publication, verify the exact outgoing revision, changed-file scope, intended preview behavior, and any Pages or service effects.
+  - [ ] M3-15.5 Report repository publication, deployment outcome, and live validation separately. If live validation is in scope, verify the published save and reopen journey only in its claimed environment.
+  - [ ] M3-15.6 Cross-reference focused M3 evidence from the applicable POS outcomes through separately authorized tracker edits. Keep POS-010’s later combined workflow review separate.
+
+### M3-16 — M3 acceptance and CP2 handoff
+
+**Expected result.** The owner can review M3 against a bounded set of reproducible results and authorize CP2 separately.
+
+- [ ] Accept the M3-16 result.
+  - [ ] M3-16.1 Summarize the exact revision, selected storage method and environment, approved restart procedure, and claimed limits.
+  - [ ] M3-16.2 Present evidence of saved, unsaved, and failed-save states, version-correct commits, preservation of prior data and current drafts, and successful retry.
+  - [ ] M3-16.3 Present the combined save, defined full restart, and reopen evidence for the last acknowledged versions, with limitations.
+  - [ ] M3-16.4 Map each requested completion mark to its actual evidence and record open decisions, failures, or unsupported paths separately.
+  - [ ] M3-16.5 Ask the owner to accept the demonstrated M3 scope and authorize only the applicable tracker changes. Leave unaccepted items open.
+  - [ ] M3-16.6 Prepare the separately authorized CP2 review after M3, before M4 export or restore implementation and claims of reliable saving. Keep CP2 distinct from the M5 combined workflow review.
