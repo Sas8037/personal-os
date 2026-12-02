@@ -11,7 +11,7 @@ Use this checklist to order implementation, verify running results and reference
 - Treat early markup and view-switching work in M1-05 through M1-08 as scaffolding until both paths are wired. Connect launch (M1-09) and return (M1-10) together in one authorized, runnable increment to the proposed frontend file. Expose the launcher and return control when both work. Verify M1-05.5, M1-06.4 through M1-06.6, M1-09.6 and M1-10.5 against that complete flow.
 - The first M1 frontend checkpoint opens Personal OS to Workspace, launches Notes into an empty view and returns to Workspace. The proposed frontend is `apps/web/index.html`, with dependency-free HTML, CSS and minimal JavaScript. [Adopted M1 boundary](TASKS-AND-IMPROVEMENTS.md#m1--workspace-and-empty-notes-view).
 - Complete M1 delivery adds a minimal read-only API returning a synthetic empty Notes collection, local frontend/API verification, passing GitHub Actions checks and an inspected frontend artifact, and verified live GitHub Pages delivery connected to a separately hosted HTTPS API. The empty collection is integration scaffolding. Editing, persistence, reliable saving and data recovery belong to the [broader first functional workflow](../../README.md#first-functional-milestone).
-- Group order describes the intended sequence within each workstream. Follow explicit substep prerequisites across groups. Dependencies apply where the selected workflow, artifact or check requires them. Later groups do not authorize selecting tools, creating infrastructure or executing commands. The [M2 session-writing checklist](#10-m2-session-writing) and [M3 reliable-saving checklist](#11-m3-reliable-saving) detail the proposed scope for those milestones. Add implementation detail for M4–M13 when the relevant workflow, dependencies and acceptance criteria are sufficiently defined. Follow the timing and separate owner authorization requirements recorded for CP1–CP4. [Project-wide checkpoints](TASKS-AND-IMPROVEMENTS.md#project-wide-checkpoints).
+- Group order describes the intended sequence within each workstream. Follow explicit substep prerequisites across groups. Dependencies apply where the selected workflow, artifact or check requires them. Later groups do not authorize selecting tools, creating infrastructure or executing commands. The [M2 session-writing checklist](#10-m2-session-writing), [M3 reliable-saving checklist](#11-m3-reliable-saving) and [M4 backup and restore checklist](#12-m4-backup-and-restore) detail the proposed scope for those milestones. Add implementation detail for M5–M13 when the relevant workflow, dependencies and acceptance criteria are sufficiently defined. Follow the timing and separate owner authorization requirements recorded for CP1–CP4. [Project-wide checkpoints](TASKS-AND-IMPROVEMENTS.md#project-wide-checkpoints).
 - **Open decisions.** The visual direction and tested local preview arrangement are recorded below. Supported environments beyond this checkpoint remain open. Backend runtime, source file, API contract and retry behavior, hosting provider, cost, availability, exposure, Pages source, deployment method, trigger and approval arrangement remain unresolved. Resolve each before its affected task. [Preview and unresolved decisions](TASKS-AND-IMPROVEMENTS.md#preview-and-unresolved-decisions).
 - **Existing outcomes.** POS-005 covers the applicable setup and verification work. M1 includes the Workspace and Notes entry slice of POS-006 and the relevant POS-004 visual and interaction direction. Actions artifact preparation and Pages delivery support POS-007. Map later saving and data recovery work to POS-008 and POS-009 as applicable. POS-010 covers review of the combined first functional workflow. Checklist identifiers such as `ENV-01.1`, `M1-01.1`, `BE-01.1` and `PAGE-01.1` are local to this document. Preserve them in later updates and use existing POS IDs for cross-references. [Existing outcome details](TASKS-AND-IMPROVEMENTS.md#entry-details-and-evidence).
 
@@ -461,6 +461,10 @@ Complete M1 delivery requires owner acceptance of the first frontend checkpoint,
 
 - [ ] Owner accepts the demonstrated save → defined full restart → reopen workflow in the chosen environment. Evidence shows that save status reflects the actual committed revision, unsaved edits and prior committed data are preserved through the relevant failures, stale and competing writes follow the chosen policy, and retry saves the intended version. Reopening restores the last successfully committed notes. Record the supported scope, version, actual checks and evidence limits. CP2 remains separately authorized and precedes export or restore implementation and claims of reliable saving. Restart evidence does not establish backup or power-loss protection.
 
+### M4 backup and restore
+
+- [ ] Owner accepts export of a user-controlled, versioned file and restoration from that file into a verified empty store in the claimed environment. A synthetic round trip preserves note identities, text, and other explicitly scoped fields. Invalid input and failed or interrupted restoration are tested separately and preserve applicable existing notes, drafts, and committed state without partial import. Record the chosen restore policy, backup version, verified revision, checks, and limitations. Preserve CP2 timing and the separate M5 review.
+
 ## 9. Evidence and owner-acceptance references
 
 - With a completion mark, reference the checklist ID or workstream summary, the report or working revision, the executed checks and relevant environment and limitations, and the owner's exact acceptance reference. Reuse a report reference across related steps where its scope supports each one.
@@ -860,3 +864,201 @@ Storage method, save behavior, conflict policy, supported environment, full rest
   - [ ] M3-16.4 Map each requested completion mark to its actual evidence and record open decisions, failures, or unsupported paths separately.
   - [ ] M3-16.5 Ask the owner to accept the demonstrated M3 scope and authorize only the applicable tracker changes. Leave unaccepted items open.
   - [ ] M3-16.6 Prepare the separately authorized CP2 review after M3, before M4 export or restore implementation and claims of reliable saving. Keep CP2 distinct from the M5 combined workflow review.
+
+## 12. M4 backup and restore
+
+The [proposed M4 roadmap outcome](TASKS-AND-IMPROVEMENTS.md#m4--backup-and-restore) under POS-009 requires a user-controlled versioned backup and restoration into an independently verified empty store. M4 implementation depends on M3 save and reopen evidence and a CP2 review that requires separate authorization. CP2 follows M3 and precedes M4 export or restore implementation and claims of reliable saving. [Project-wide checkpoints](TASKS-AND-IMPROVEMENTS.md#project-wide-checkpoints).
+
+Decisions about populated destinations, existing notes, unsaved drafts, backup scope, format, compatibility, limits and preview exposure remain open. If the chosen storage path uses a service, apply the relevant [BE-06 reliability checks](#be-06--verify-reliability) and [BE-07 hosting and recovery checks](#be-07--prepare-backend-hosting). Each implementation change requires its own authorized single-file task. [M5](TASKS-AND-IMPROVEMENTS.md#m5--first-workflow-reviewed) remains the combined-workflow review under POS-010 and requires separate authorization. [POS-009 and POS-010 outcome details](TASKS-AND-IMPROVEMENTS.md#pos-004pos-010--first-milestone-outcomes).
+
+### M4-01 — Scope and prerequisites
+
+**Expected result.** The owner can review the recovery boundary, its prerequisites, and its evidence requirements.
+
+- [ ] Accept the M4-01 result.
+  - [ ] M4-01.1 Link the M4 roadmap and POS-009. Reference the M3 save and reopen evidence and applicable backend checks.
+  - [ ] M4-01.2 Confirm the selected persistence path and document-format behavior from M3, including stable note IDs and the meaning of a committed revision.
+  - [ ] M4-01.3 Record the separately authorized CP2 review after M3 and the disposition of any blockers before starting M4 implementation.
+  - [ ] M4-01.4 Define the required user journey: export a versioned file under the user’s control and use it to restore notes into an independently verified empty store.
+  - [ ] M4-01.5 Identify which records and note properties are within the backup scope. Preserve note identity and text as required, and explicitly decide other fields.
+  - [ ] M4-01.6 Use synthetic data for verification. Keep automatic backups, synchronization, and broader disaster recovery outside the proposed slice unless separately authorized.
+
+### M4-02 — Restore policy and owner decisions
+
+**Expected result.** The user can understand how the import affects the destination before any change is made.
+
+- [ ] Accept the M4-02 result.
+  - [ ] M4-02.1 Record restoration into an empty store as the required acceptance case.
+  - [ ] M4-02.2 Obtain the owner’s policy for a destination with existing notes. Empty-store-only, merge, and replacement are options, with no default adopted by this plan.
+  - [ ] M4-02.3 Decide how the workflow handles unsaved drafts, in-progress saves, and any active editor before restoration.
+  - [ ] M4-02.4 Define the policy for matching IDs, repeat imports, and existing notes with equal titles. Keep note identity distinct from the display title.
+  - [ ] M4-02.5 Define how an unavailable, unreadable, or uninitialized destination is distinguished from a genuinely empty destination.
+  - [ ] M4-02.6 Define when the workflow blocks, when it offers a preview or confirmation, and which changes require separate authorization.
+
+### M4-03 — Versioned backup format
+
+**Expected result.** The file has a documented identity and version with a specific compatibility policy.
+
+- [ ] Accept the M4-03 result.
+  - [ ] M4-03.1 Select the file encoding, backup format, and version representation. Treat candidate formats and extensions as proposals until decided.
+  - [ ] M4-03.2 Define the backup envelope and the required note fields, including stable ID and the exported title and body content.
+  - [ ] M4-03.3 Specify optional fields, ordering, timestamps or other metadata only where the selected scope needs them.
+  - [ ] M4-03.4 Set rules for empty backups, duplicate IDs, unknown fields, and the supported version range.
+  - [ ] M4-03.5 Define behavior for an older supported version, an unsupported future version, and a different file format. Scope any migration separately.
+  - [ ] M4-03.6 Document concrete small valid and invalid examples so export and restore can be verified against the same contract.
+
+### M4-04 — Export snapshot and fidelity
+
+**Expected result.** A backup file represents a coherent, explainable selection of note records.
+
+- [ ] Accept the M4-04 result.
+  - [ ] M4-04.1 Identify whether export represents committed notes only or includes drafts under a separately chosen policy. Make the decision visible before export.
+  - [ ] M4-04.2 Define the exact record set and consistency point for the backup. Tie it to the selected persistence boundary.
+  - [ ] M4-04.3 Define how pending or competing writes affect the snapshot. Verify the exported file cannot silently mix incompatible states.
+  - [ ] M4-04.4 Serialize the required IDs and fields without altering meaningful whitespace, line breaks, Unicode, blank values, or distinct notes with the same title.
+  - [ ] M4-04.5 Exclude data outside the backup scope, including credentials, unrelated settings, service secrets, and internal runtime details.
+  - [ ] M4-04.6 Inspect an exported synthetic file against known committed records and verify the chosen fields and backup version.
+
+### M4-05 — Export action and file ownership
+
+**Expected result.** The user can obtain a readable file and tell whether it was actually created.
+
+- [ ] Accept the M4-05 result.
+  - [ ] M4-05.1 Provide a clearly labeled export action with concise copy about what it includes.
+  - [ ] M4-05.2 Choose a predictable filename and file type. Avoid deriving a filename from private note text.
+  - [ ] M4-05.3 Use the selected environment’s supported save or download flow so the user controls the resulting file.
+  - [ ] M4-05.4 Distinguish preparation, file handoff, cancellation, and failure accurately. Limit success claims to what the browser or service can observe.
+  - [ ] M4-05.5 Verify that canceled or failed export leaves the notes and drafts untouched and permits a safe retry.
+  - [ ] M4-05.6 Explain that the exported file can contain note text and that the user chooses where to keep it. Demonstrate access to the actual saved synthetic file.
+
+### M4-06 — Restore file selection and preflight
+
+**Expected result.** Choosing a file and checking the destination can finish without writing any notes.
+
+- [ ] Accept the M4-06 result.
+  - [ ] M4-06.1 Provide a clearly labeled restore action and an accessible file picker. Explain the intended destination.
+  - [ ] M4-06.2 Handle cancellation, repeated selection, and an unreadable file without changing committed notes or in-memory drafts.
+  - [ ] M4-06.3 Enforce the chosen file-size and record-count limits before expensive processing where possible. Treat the extension as a hint rather than proof of validity.
+  - [ ] M4-06.4 Read the file using the documented encoding. Show useful status for reading or validation where it matters.
+  - [ ] M4-06.5 Check the destination’s actual availability and state without treating errors as empty results.
+  - [ ] M4-06.6 Keep validation and preflight free of changes to the destination and demonstrate that behavior with synthetic records.
+
+### M4-07 — Input validation and safe content handling
+
+**Expected result.** Only a fully validated backup can proceed to a restore plan.
+
+- [ ] Accept the M4-07 result.
+  - [ ] M4-07.1 Reject malformed, truncated, or unparseable input with an understandable reason.
+  - [ ] M4-07.2 Check the backup identity, version, required fields, permitted types, and configured field or resource limits.
+  - [ ] M4-07.3 Detect missing, invalid, and duplicate note IDs within the incoming data. Distinguish these from destination conflicts.
+  - [ ] M4-07.4 Check compatibility before proposing a write. If a supported migration is later authorized, validate the resulting records before commit.
+  - [ ] M4-07.5 Render imported titles and bodies as text in restore summaries and in the editor. Test markup-like input with harmless synthetic fixtures.
+  - [ ] M4-07.6 Validate the entire candidate before commit. A bad record among valid records must not leave an applied subset.
+
+### M4-08 — Restore plan and confirmation
+
+**Expected result.** The user sees the intended result and the committed plan still reflects the current destination.
+
+- [ ] Accept the M4-08 result.
+  - [ ] M4-08.1 Build a read-only summary showing the relevant counts, destination, and any collisions or exclusions without exposing unnecessary note content.
+  - [ ] M4-08.2 Apply the owner-approved rules for existing notes, unsaved drafts, matching IDs, and repeated imports.
+  - [ ] M4-08.3 Explain what would be added, skipped, blocked, or replaced where the selected policy permits each action.
+  - [ ] M4-08.4 Require appropriate confirmation for any permitted action that can replace existing notes or discard drafts. Test canceling before commit.
+  - [ ] M4-08.5 Recheck the applicable destination and draft state at the commit boundary. Block or re-plan if the earlier summary no longer applies.
+  - [ ] M4-08.6 Ensure the user can back out or choose a corrected file when validation, policy, or preconditions prevent a restore.
+
+### M4-09 — Restore write boundary
+
+**Expected result.** A confirmed restore either applies the documented result or leaves the applicable prior state intact.
+
+- [ ] Accept the M4-09 result.
+  - [ ] M4-09.1 Use the selected storage path to define how complete validation, staging, and commit protect against partial import.
+  - [ ] M4-09.2 Keep staging separate from the note set displayed as committed. Define safe cleanup of abandoned staging without deleting unrelated data.
+  - [ ] M4-09.3 Integrate with M3 write coordination so pending saves, active drafts, or competing operations cannot silently overwrite the result.
+  - [ ] M4-09.4 Preserve incoming note IDs and text and apply the approved destination policy at the write boundary.
+  - [ ] M4-09.5 Report success only when the result is confirmed in the selected persistence path. Define an outcome for a completion that cannot be established.
+  - [ ] M4-09.6 Refresh the note list and editor from the verified committed result. Preserve or reset selection and focus according to the agreed policy.
+
+### M4-10 — Failure, interruption, and retry
+
+**Expected result.** A failure or interruption does not leave partial imports or conceal the state of the destination.
+
+- [ ] Accept the M4-10 result.
+  - [ ] M4-10.1 Define failures before commit, during the selected write path, and after commit with uncertain acknowledgment.
+  - [ ] M4-10.2 For a known failed import, verify that applicable existing notes, unsaved drafts, and the prior committed state remain intact.
+  - [ ] M4-10.3 Exercise an interruption at a meaningful point in restore and inspect the destination for partial or unintended data.
+  - [ ] M4-10.4 If the result is uncertain, re-read the destination or use the chosen reconciliation procedure before reporting success or retrying.
+  - [ ] M4-10.5 Define safe retry after invalid input, transient storage error, interruption, or destination change. Avoid duplicate or repeated destructive effects.
+  - [ ] M4-10.6 State the limits of the interruption tests. Distinguish observed recovery from any claim about physical power loss or broader failure modes.
+
+### M4-11 — End-to-end round-trip verification
+
+**Expected result.** An actual exported file restores the agreed records into an independently confirmed empty store.
+
+- [ ] Accept the M4-11 result.
+  - [ ] M4-11.1 Create and save multiple distinguishable synthetic notes, including blank and duplicate titles where supported, multiline text, Unicode, and markup-like text.
+  - [ ] M4-11.2 Record the source manifest of stable IDs and in-scope content at the selected export boundary.
+  - [ ] M4-11.3 Export through the user interface and open or inspect the actual downloaded or saved file.
+  - [ ] M4-11.4 Prepare a separate synthetic empty destination in the claimed environment. Verify emptiness through the selected persistence path without clearing a live store.
+  - [ ] M4-11.5 Restore through the normal user workflow. Compare every restored ID and in-scope field against the recorded source manifest.
+  - [ ] M4-11.6 Reopen Notes on the destination and verify the restored result through the selected M3 restart procedure where the M4 acceptance scope claims persistence after restart.
+
+### M4-12 — Negative cases and preservation evidence
+
+**Expected result.** Invalid files and failed restores are tested separately with observable before and after state.
+
+- [ ] Accept the M4-12 result.
+  - [ ] M4-12.1 Capture a synthetic baseline of applicable existing committed notes and unsaved drafts before each negative case.
+  - [ ] M4-12.2 Test malformed, truncated, wrong-format, unsupported-version, and oversized input as applicable. Confirm that the store and drafts stay unchanged.
+  - [ ] M4-12.3 Test missing or invalid fields and duplicate incoming IDs, including a valid record next to an invalid record. Confirm no partial import.
+  - [ ] M4-12.4 Test non-empty destinations, ID collisions, repeated imports, and unsaved drafts according to the chosen policy.
+  - [ ] M4-12.5 Induce a storage failure and, separately, interrupt an in-progress restore where meaningful. Verify preservation at the write boundary and after reopen.
+  - [ ] M4-12.6 Record expected and observed outcomes, fixture or failure trigger, revision, environment, and which results used real storage, simulation, or a manual restart.
+
+### M4-13 — Usability, accessibility, and honest status
+
+**Expected result.** Export and restore can be understood and completed with the supported input methods.
+
+- [ ] Accept the M4-13 result.
+  - [ ] M4-13.1 Verify the user can find export and restore and understands which notes will be affected before taking action.
+  - [ ] M4-13.2 Verify logical forward and reverse tab order, visible focus, and native keyboard activation for supported controls.
+  - [ ] M4-13.3 Check focus on opening and closing confirmation or selection controls, after cancellation, and after an error or successful restore.
+  - [ ] M4-13.4 Verify that progress, validation errors, and results are understandable and announced appropriately without relying on color alone.
+  - [ ] M4-13.5 At the agreed desktop and narrow sizes, check text, zoom, scrolling, confirmation visibility, and access to the exit path.
+  - [ ] M4-13.6 Repeat the existing M1 navigation, M2 editing, and applicable M3 save and reopen checks to catch regressions.
+
+### M4-14 — File scope and implementation sequence
+
+**Expected result.** Each later implementation task names one file and leaves a usable, honest result.
+
+- [ ] Accept the M4-14 result.
+  - [ ] M4-14.1 Inspect the accepted persistence and editor code before choosing the concrete files for M4.
+  - [ ] M4-14.2 Plan the boundaries for snapshot creation, format rules, validation, restore planning, commit, and user controls against the actual codebase.
+  - [ ] M4-14.3 Name one permitted file, its prerequisites, acceptance criteria, and evidence for each proposed implementation task.
+  - [ ] M4-14.4 Scope each module, schema, fixture, test file, configuration change, or deployment change separately when needed.
+  - [ ] M4-14.5 Keep the application usable between changes. Expose only export or restore controls whose relevant success, cancel, and failure behavior is ready.
+  - [ ] M4-14.6 Reuse existing tooling where it covers the verification needs. Keep extra dependencies or environment changes subject to their own decisions.
+
+### M4-15 — Publication and evidence, if authorized
+
+**Expected result.** Publication and live behavior are tied to a verified revision and the approved preview scope.
+
+- [ ] Accept the M4-15 result.
+  - [ ] M4-15.1 Record the candidate revision and the exact preview scope, destination, and claimed storage environment.
+  - [ ] M4-15.2 Before authorized publication, verify the exact outgoing file and that no backup files, note content, credentials, or unintended artifacts are included.
+  - [ ] M4-15.3 Check that the standing publication instruction covers the actual effect. Scope any new service or preview exposure separately.
+  - [ ] M4-15.4 Report the remote commit and automation or deployment result separately from observed recovery behavior.
+  - [ ] M4-15.5 If live validation is authorized, use synthetic data and an isolated destination to test the published export and restore flow. Record any difference from the local environment.
+  - [ ] M4-15.6 Keep evidence of actual recovery tests distinct from document review, build success, and simulated error handling.
+
+### M4-16 — M4 acceptance and M5 handoff
+
+**Expected result.** The owner can accept the demonstrated recovery scope and carry its evidence into the separate combined review.
+
+- [ ] Accept the M4-16 result.
+  - [ ] M4-16.1 Summarize the verified revision, storage path, supported backup version, selected restore policy, and actual environment.
+  - [ ] M4-16.2 Present proof of a user-controlled backup file, successful restore into an empty store, and preserved note identities and text.
+  - [ ] M4-16.3 Present separate evidence that invalid input and failed or interrupted restore preserve applicable existing state and apply no partial import.
+  - [ ] M4-16.4 Identify open decisions, limitations, and unsupported conditions. Tie suggested marks to actual evidence and leave unaccepted checks open.
+  - [ ] M4-16.5 Ask the owner to accept the bounded M4 behavior and authorize only the supported marks in a separate tracker task.
+  - [ ] M4-16.6 Prepare the M4 evidence for the separately authorized M5 combined workflow review under POS-010. Keep M4 acceptance distinct from acceptance of the combined workflow.
