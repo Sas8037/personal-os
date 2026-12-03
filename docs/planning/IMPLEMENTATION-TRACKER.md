@@ -2,13 +2,13 @@
 
 ## Timeline and next task
 
-**Current position.** M1 is at the Workspace scaffold. The owner accepted specific environment, preview and scaffold checks. The frontend round trip and full M1 delivery remain open. [Accepted M1 progress](#accepted-m1-progress).
+**Current position.** M1 has a published inline Workspace → empty Notes → Workspace round trip. The owner accepted the recorded environment, preview and scaffold checks. Frontend checkpoint acceptance follows verification of the split, and full M1 delivery remains open. [Published round trip](https://github.com/Sas8037/personal-os/commit/e7b0610191bd2e4085cf351f800cf90d79c1bb58) · [Accepted M1 progress](#accepted-m1-progress).
 
-**Next proposed task.** Build **Workspace → empty Notes → Workspace** in one runnable change to `apps/web/index.html`. Verify pointer and keyboard navigation, focus and both agreed viewports before presenting the frontend checkpoint for acceptance. The Notes task remains paused for owner review and separate authorization. [Frontend implementation](#5-m1-frontend-implementation) · [Frontend acceptance](#first-m1-frontend-checkpoint).
+**Next proposed task.** Prepare the loopback preview to serve the browser host and its Workspace and Notes assets. Then add the companion files through separate tasks and switch the entry point together in one final change. Keep the current round trip working at every revision and gather final frontend acceptance evidence after the cutover. [Frontend implementation](#5-m1-frontend-implementation) · [Preview prerequisite](#loopback-preview-prerequisite) · [Frontend acceptance](#first-m1-frontend-checkpoint).
 
 | Stage | What follows or can proceed in parallel | Acceptance or review |
 | --- | --- | --- |
-| [M1 — Workspace and empty Notes](#m1--workspace-and-empty-notes) | Reuse the local preview. Backend contract and runtime assessment can proceed alongside the frontend work when authorized. Integrate after both are runnable, then verify delivery. | [M1 acceptance summaries](#8-workstream-acceptance-summaries) |
+| [M1 — Workspace and empty Notes](#m1--workspace-and-empty-notes) | Prepare the preview and migrate the working frontend to separate files. Backend contract and runtime assessment can proceed alongside the frontend work when authorized. Integrate after both are runnable, then verify delivery. | [M1 acceptance summaries](#8-workstream-acceptance-summaries) |
 | [M2 — Session writing](#10-m2-session-writing) | A usable Workspace and Notes entry point and agreed interaction direction support in-memory creation and editing. | [M2 acceptance](#m2-session-writing) · [CP1](#cp1--before-persistence-implementation) |
 | [M3 — Reliable saving](#11-m3-reliable-saving) | Begin persistence implementation after M2 and the CP1 review. Verify save, retry and reopening after the defined full restart. | [M3 acceptance](#m3-reliable-saving) · [CP2](#cp2--before-export-and-restore-implementation) |
 | [M4 — Backup and restore](#12-m4-backup-and-restore) | After M3 and the CP2 review, verify versioned export, restore into a verified empty store and preservation after failed imports. | [M4 acceptance](#m4-backup-and-restore) |
@@ -20,7 +20,7 @@
 
 The [first frontend checkpoint](#first-m1-frontend-checkpoint) covers the Workspace and Notes round trip. [Full M1 delivery](#8-workstream-acceptance-summaries) also requires the read-only synthetic Notes API, local integration and verified delivery.
 
-1. Reuse the [local preview](#4-development-environment-and-local-web-preview) for the [frontend round trip](#5-m1-frontend-implementation) and its verification.
+1. Prepare the [local preview](#4-development-environment-and-local-web-preview) for the [frontend split](#m1-frontend-split), then verify the round trip on the split structure.
 2. When authorized, assess the [backend contract and runtime](#be-01--define-the-first-responsibility) in parallel (BE-01–03). Use the owner’s decisions to scope the endpoint implementation (BE-04) and verify it independently (BE-06).
 3. Start [local integration](#be-05--integrate-the-frontend) after the frontend round trip and endpoint run separately. Use [BE-06](#be-06--verify-reliability) for integrated evidence before live verification.
 4. Use the [hosted HTTPS API checks](#be-07--prepare-backend-hosting) and [Pages preparation and publication](#7-github-pages-preparation-and-publication) for the final Actions artifact and authorized delivery. Review the [M1 acceptance summaries](#8-workstream-acceptance-summaries) alongside the recorded evidence.
@@ -29,7 +29,7 @@ The [first frontend checkpoint](#first-m1-frontend-checkpoint) covers the Worksp
 
 **Read-only baseline check (ENV-01–03 and M1-01).** Verify repository identity, revision and existing work before editing. Reuse the reported Windows PowerShell and Chrome evidence where it still applies. Recheck the saved scaffold, relevant tools and current port availability before an authorized run.
 
-See the [local preview smoke test](#local-preview-smoke-test) and [accepted M1 progress](#accepted-m1-progress) for the existing evidence.
+See the [local preview smoke test](#local-preview-smoke-test) and [accepted M1 progress](#accepted-m1-progress) for the existing evidence. Follow the [loopback preview prerequisite](#loopback-preview-prerequisite) for the split.
 
 #### ENV-01 — Inspect the environment
 
@@ -82,9 +82,42 @@ See the [local preview smoke test](#local-preview-smoke-test) and [accepted M1 p
 
 Recheck structural steps where newly connected interactions affect them. Demonstrate behavior in the running application after wiring it up. Structural implementation alone does not satisfy the behavior checks.
 
-**Single-file frontend changes.** Use `apps/web/index.html` for each task. Prepare shared styling, page gutters, layout, landmarks and the distinct view regions under M1-02 and M1-03. Preserve the Workspace identity, top bar and wallpaper. Prepare tray layout and fallback styling under M1-04 without exposing unfinished controls. Land the visible tray and native Notes launcher, the Notes frame and empty state, view switching, launch and return, and their focus behavior together under M1-04 through M1-10. Register handlers once and keep the inactive view out of the tab order. Expose the launcher only when the round trip works in that same change. Scope responsive and code cleanup under M1-12 and M1-14 in the same file as needed.
+#### M1 frontend split
 
-**Read-only frontend verification.** After the round trip is runnable, use the authorized HTTP preview and the individual checks in M1-11–15 and ENV-03.5. Record observed failures. Make corrections only within the authorized source-file task, then rerun affected checks and present the checkpoint evidence for owner review.
+Preserve the Workspace identity, top bar, wallpaper and current launch and return behavior as the files move. Keep each source change to one file. The browser host composes Notes through its view module and owns navigation across views. Notes supplies its heading, empty state and native return control. [Repository ownership blueprint](../../README.md#ownership-and-dependency-boundaries).
+
+| File | Responsibility |
+| --- | --- |
+| `apps/web/index.html` | Browser entry point, semantic Workspace markup and mounting point for Notes. |
+| `apps/web/styles/workspace.css` | Shared visual tokens, wallpaper, top bar, launcher, gutters and Workspace layout. |
+| `apps/web/src/main.js` | App startup, view switching, landmark naming, keyboard focus transfer and restoration. |
+| `apps/notes/view.js` | Notes view, empty state and native Back to Workspace control. |
+| `apps/notes/notes.css` | Notes layout and styling. |
+
+##### Loopback preview prerequisite
+
+Scope a separate preview task before switching the entry point. The established Windows listener serves the inline page from `apps/web`. Prepare a loopback-only static preview on `127.0.0.1:8765` that maps repository-relative request paths to the root redirect, browser entry point and four companion assets. The intended local entry URLs are `http://127.0.0.1:8765/` and `http://127.0.0.1:8765/apps/web/index.html`. The local `/index.html` should also open Workspace through the root redirect, as required by M1-15.1. Serve the intended preview files, use the appropriate HTML, CSS and JavaScript content types, and verify that shutdown releases the port.
+
+| Asset | Reference from its consumer | Local request path | Pages request path |
+| --- | --- | --- | --- |
+| Workspace CSS | `./styles/workspace.css` from `apps/web/index.html` | `/apps/web/styles/workspace.css` | `/personal-os/apps/web/styles/workspace.css` |
+| Notes CSS | `../notes/notes.css` from `apps/web/index.html` | `/apps/notes/notes.css` | `/personal-os/apps/notes/notes.css` |
+| Host module | `./src/main.js` from `apps/web/index.html` | `/apps/web/src/main.js` | `/personal-os/apps/web/src/main.js` |
+| Notes view module | `../../notes/view.js` from `apps/web/src/main.js` | `/apps/notes/view.js` | `/personal-os/apps/notes/view.js` |
+
+##### Single-file migration order
+
+1. Add `apps/web/styles/workspace.css`. Verify the shared foundations and Workspace rules, and check that the asset is served as CSS.
+2. Add `apps/notes/notes.css`. Verify the Notes layout rules and that the asset is served as CSS.
+3. Add `apps/notes/view.js`. Verify the Notes view, heading, accurate empty state and native return control in isolation.
+4. Add `apps/web/src/main.js`. Verify module resolution and the host wiring for mount, launch, return, landmark names and focus against the prepared view.
+5. After verifying and publishing the four companion files, change only `apps/web/index.html` to load the shared CSS before the Notes CSS, start the host as a browser module and use the composed Notes view. Remove the replaced inline styling, Notes markup and navigation in that same change. Keep the root Pages redirect and test the complete round trip before publishing the cutover.
+
+The first four source tasks leave the working inline entry point active. Confirm the live round trip at each published revision. Before cutover, request each prepared asset at its listed local and Pages path and verify HTTP 200 and the expected content type. Keep launch and return together at cutover. Each implementation task requires separate authorization.
+
+##### Verify the cutover
+
+Run M1-11–15 and ENV-03.5 against the split frontend on the authorized loopback preview, using 1440 × 900 and 390 × 844 CSS pixels. At the local and live root and direct app URLs, verify HTTP 200 for each intended CSS and module request with the correct content type, and check Console and Network for failed imports or unexpected requests. On Pages, open `https://sas8037.github.io/personal-os/` and `https://sas8037.github.io/personal-os/apps/web/index.html`, verify the redirect and refresh, and repeat the pointer and keyboard round trips, including focus, landmark naming and hidden view behavior. Stop the local preview and confirm port 8765 is free. Rerun affected checks after any separately authorized correction. Present the resulting evidence for owner review of the frontend checkpoint.
 
 #### Visual direction for M1
 
@@ -318,7 +351,7 @@ Carry the color, typography and surface treatment into the Workspace → Notes �
 
 #### BE-05 — Integrate the frontend
 
-**Single-file integration change.** Once the frontend round trip and API run independently, scope one runnable `apps/web/index.html` change covering the address, request, loading, response validation, empty state, error, retry and leaving Notes during a request. Scope any additional configuration as a separate file task.
+**Frontend integration tasks.** Once the split frontend and the API run independently, plan a runnable integration covering the address, request, loading, response validation, empty state, error, retry and leaving Notes during a request. Use the [frontend file boundaries](#m1-frontend-split) to scope each source or configuration change separately and preserve working behavior between revisions.
 
 **Expected result.** The frontend uses the API through focused interfaces and shows accurate loading, empty and error states with usable return navigation.
 
@@ -1070,8 +1103,8 @@ Use this checklist to order implementation, verify running results and reference
 
 - Development environment and local HTTP preview support M1. Recheck ENV-01 and ENV-02 and confirm the entry point in M1-01.1 through M1-01.4 before starting the server in ENV-03.1. After startup, run M1-01.5 and ENV-03.2 through ENV-03.4 against the entry page. Reuse the preview for frontend work while the full ENV-03 result is pending.
 - Use 1440 × 900 and 390 × 844 CSS pixels for the first frontend checkpoint. Record the verification browser and version. Complete ENV-03.5 after both views are reachable through the running launch and return flow.
-- Treat early markup and view-switching work in M1-05 through M1-08 as scaffolding until both paths are wired. Connect launch (M1-09) and return (M1-10) together in one authorized, runnable increment to the proposed frontend file. Expose the launcher and return control when both work. Verify M1-05.5, M1-06.4 through M1-06.6, M1-09.6 and M1-10.5 against that complete flow.
-- The first M1 frontend checkpoint opens Personal OS to Workspace, launches Notes into an empty view and returns to Workspace. The proposed frontend is `apps/web/index.html`, with dependency-free HTML, CSS and minimal JavaScript. [Adopted M1 boundary](TASKS-AND-IMPROVEMENTS.md#m1--workspace-and-empty-notes-view).
+- Preserve the working launch (M1-09) and return (M1-10) together through the [frontend split](#m1-frontend-split). Treat companion files as preparation until the entry point connects them in a runnable cutover. Verify M1-05.5, M1-06.4 through M1-06.6, M1-09.6 and M1-10.5 against the complete flow after cutover.
+- The first M1 frontend checkpoint opens Personal OS to Workspace, launches Notes into an empty view and returns to Workspace. `apps/web/index.html` remains the browser entry point for dependency-free HTML, CSS and minimal JavaScript organized under the [frontend file boundaries](#m1-frontend-split). [Adopted M1 boundary](TASKS-AND-IMPROVEMENTS.md#m1--workspace-and-empty-notes-view).
 - Complete M1 delivery adds a minimal read-only API returning a synthetic empty Notes collection, local frontend/API verification, passing GitHub Actions checks and an inspected frontend artifact, and verified live GitHub Pages delivery connected to a separately hosted HTTPS API. The empty collection is integration scaffolding. Editing, persistence, reliable saving and data recovery belong to the [broader first functional workflow](../../README.md#first-functional-milestone).
 - Group order describes the intended sequence within each workstream. Follow explicit substep prerequisites across groups. Dependencies apply where the selected workflow, artifact or check requires them. Later groups do not authorize selecting tools, creating infrastructure or executing commands. The [M2 session-writing checklist](#10-m2-session-writing), [M3 reliable-saving checklist](#11-m3-reliable-saving) and [M4 backup and restore checklist](#12-m4-backup-and-restore) detail the proposed scope for those milestones. Add implementation detail for M5–M13 when the relevant workflow, dependencies and acceptance criteria are sufficiently defined. Follow the timing and separate owner authorization requirements recorded for CP1–CP4. [Project-wide checkpoints](TASKS-AND-IMPROVEMENTS.md#project-wide-checkpoints).
 - **Open decisions.** See the [visual direction](#visual-direction-for-m1) and [tested local preview arrangement](#local-preview-smoke-test). Supported environments beyond this checkpoint remain open. Backend runtime, source file, API contract and retry behavior, hosting provider, cost, availability, exposure, Pages source, deployment method, trigger and approval arrangement remain unresolved. Resolve each before its affected task. [Preview and unresolved decisions](TASKS-AND-IMPROVEMENTS.md#preview-and-unresolved-decisions).
