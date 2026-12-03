@@ -12,11 +12,11 @@ The repository blueprint below describes the full intended ownership model. It d
 
 ## Current capabilities
 
-The inspected working tree contains this README, [agent instructions](AGENTS.md), the [communication standard](docs/development/COMMUNICATION-STANDARD.md), the [task and improvement tracker](docs/planning/TASKS-AND-IMPROVEMENTS.md) and the [Git workflow](docs/development/GIT-WORKFLOW.md). These establish project context and working practices. File existence does not establish owner acceptance, commitment or publication.
+Open the [live Personal OS preview](https://sas8037.github.io/personal-os/) to try **Workspace → empty Notes → Workspace**. Workspace opens on load. The Notes launcher opens an empty view and moves focus to its heading. Back to Workspace returns focus to the launcher. Both controls work with a pointer or keyboard.
 
-No workspace, Notes application, persistence, private service, AI integration or kernel is implemented. There is no dependency manifest, runnable application source, setup/build script, application test suite, Pages configuration or deployment workflow. No software build, runtime, recovery or deployment success is claimed. Setup commands will be documented when they actually exist and have appropriate verification evidence.
+The current preview runs from [`apps/web/index.html`](apps/web/index.html). The [planned frontend split](docs/planning/IMPLEMENTATION-TRACKER.md#m1-frontend-split) defines separate files for the entry point, Workspace styling, browser host and Notes. Frontend checkpoint acceptance follows verification of the split. Full M1 API integration and delivery acceptance remain open.
 
-The tracker is the single record of task status, findings and improvement proposals. This README provides the project entry point and ownership blueprint rather than a second activity log.
+Use the [implementation tracker timeline](docs/planning/IMPLEMENTATION-TRACKER.md#timeline-and-next-task) for the next task, dependencies and verification evidence. The [task and improvement tracker](docs/planning/TASKS-AND-IMPROVEMENTS.md) records project outcomes, findings and statuses.
 
 ## Vision and engineering principles
 
@@ -32,7 +32,7 @@ The goal is a coherent personal workspace whose applications remain useful as it
 
 ## First functional milestone
 
-The approved first workflow is:
+The approved first functional workflow spans M1–M4, with a combined review in M5. See the [milestone plan](docs/planning/TASKS-AND-IMPROVEMENTS.md#proposed-application-milestones) for the scope and acceptance evidence.
 
 **Open workspace → open Notes → create and edit notes → save → restart → reopen → export → restore.**
 
@@ -45,7 +45,7 @@ Acceptance requires:
 - Keyboard navigation, visible focus, readable status/error feedback and usable layouts throughout the workflow.
 - Verification of the actual workflow, failed writes, invalid imports, restoration and the production artifact using synthetic data.
 
-Browser delivery is the starting approach. Toolchain and persistence choices remain to be decided; the earlier Vite/TypeScript/IndexedDB assessment is a proposal, not an installed or accepted stack. Accounts, synchronization, local AI and third-party applications are outside this milestone. Early static Pages delivery is a separate requested delivery capability, described below.
+Browser delivery starts with the existing Pages preview. Toolchain and persistence choices remain open, including earlier proposals for Vite, TypeScript and IndexedDB. Accounts, synchronization, local AI and third-party applications remain outside the first functional workflow.
 
 If browser storage is selected, its limits must be visible: data belongs to a browser profile and origin, and can be lost through profile loss, site-data removal or browser storage policies. Reopening saved notes is not a backup guarantee. A user-controlled export and a tested restore path are required before treating the workflow as recoverable.
 
@@ -59,20 +59,22 @@ Apply verification in proportion to risk and record its limits. Full quality exp
 
 ## Repository blueprint
 
-**Existing** means present in the inspected working tree, not necessarily committed or published. **Planned** means an ownership destination without an implementation. A planned annotation applies to the entire subtree unless an entry is explicitly marked otherwise.
+The tree maps intended ownership. Implementation creates directories as needed. **Existing** entries are present in the repository. **Planned** entries show intended destinations, including their subtrees unless a child is marked otherwise.
 
 ```text
 personal-os/
 ├── README.md                                  [existing: project entry point]
 ├── AGENTS.md                                  [existing: agent entry point]
-├── apps/                                      [planned]
-│   ├── web/
-│   ├── desktop/
-│   ├── api/
-│   ├── notes/
-│   ├── file-manager/
-│   ├── settings/
-│   └── ai-assistant/
+├── index.html                                 [existing: Pages root redirect]
+├── apps/                                      [existing]
+│   ├── web/                                   [existing]
+│   │   └── index.html                         [existing: browser preview]
+│   ├── desktop/                               [planned]
+│   ├── api/                                   [planned]
+│   ├── notes/                                 [planned]
+│   ├── file-manager/                          [planned]
+│   ├── settings/                              [planned]
+│   └── ai-assistant/                          [planned]
 ├── packages/                                  [planned]
 │   ├── contracts/
 │   ├── app-sdk/
@@ -121,7 +123,8 @@ personal-os/
 │   │   ├── COMMUNICATION-STANDARD.md           [existing]
 │   │   └── GIT-WORKFLOW.md                     [existing]
 │   ├── planning/                              [existing]
-│   │   └── TASKS-AND-IMPROVEMENTS.md           [existing]
+│   │   ├── TASKS-AND-IMPROVEMENTS.md           [existing]
+│   │   └── IMPLEMENTATION-TRACKER.md           [existing]
 │   ├── architecture/                          [planned]
 │   └── decisions/                             [planned]
 └── .github/                                   [planned]
@@ -175,11 +178,11 @@ These outcomes have no deadlines or guaranteed delivery order. The tracker owns 
 
 ## Early GitHub Pages delivery
 
-The owner requests early GitHub Pages delivery. It is not implemented: no Pages artifact, configuration, deployment workflow or verified live preview is supplied in this repository.
+GitHub Pages serves the current static preview, with rebuilds handled by its managed workflow. The [root redirect](index.html) opens the [direct app URL](https://sas8037.github.io/personal-os/apps/web/index.html) under the `/personal-os/` project path.
 
-Pages is intended for static preview hosting. A preview may demonstrate the browser workspace and supported local behavior, using synthetic or explicitly non-sensitive content. Label incomplete capabilities accurately. Before a release claim, verify the actual asset base, direct visits, refresh, browser errors, layout and keyboard behavior against the built or static artifact at its intended path.
+Full M1 delivery still requires a read-only Notes API served separately over HTTPS, local integration, the agreed GitHub Actions checks and frontend artifact, and live verification against the hosted API. Owner acceptance remains pending. See the [M1 delivery plan](docs/planning/IMPLEMENTATION-TRACKER.md#m1--workspace-and-empty-notes).
 
-Future private services, authentication, owner data and privileged AI/tool actions have separate hosting and security requirements. A public preview must not silently acquire access to them. Browser-local data and downloaded backups also need clear handling limits. Preparing this README authorizes neither Pages configuration nor publication; the candidate contents, visibility and publication action require separately authorized work.
+Future private services, authentication, owner data and privileged AI/tool actions have separate hosting and security requirements. Verify that the intended preview contains only appropriate files and data before expanding its scope.
 
 ## Documentation and contributing work
 
@@ -188,8 +191,9 @@ Future private services, authentication, owner data and privileged AI/tool actio
 | [AGENTS.md](AGENTS.md) | Agent entry point; read the referenced standard and tracker before each task. |
 | [Communication standard](docs/development/COMMUNICATION-STANDARD.md) | Roles, bounded authorization, evidence language, quality expectations and conversation/report templates. |
 | [Tasks and improvements](docs/planning/TASKS-AND-IMPROVEMENTS.md) | Authoritative task, finding and improvement record; proposed changes are incorporated through separately authorized tracker updates. |
+| [Implementation tracker](docs/planning/IMPLEMENTATION-TRACKER.md) | Current implementation timeline, milestone checklists, dependencies and verification evidence. |
 | [Git workflow](docs/development/GIT-WORKFLOW.md) | Commit/push standards and reusable Git templates. |
 
 Architecture and decision directories are planned; create documentation only when it preserves consequential knowledge.
 
-Use the existing communication standard for the working cycle and task preparation. Verify repository identity, preserve existing changes, keep each implementation task to its authorized file and report unrelated findings without repairing them. No setup, build, test, commit, push or deployment result should be inferred from this blueprint.
+Use the existing communication standard for the working cycle and task preparation. Verify repository identity, preserve existing changes, keep each implementation task to its authorized file and report unrelated findings without repairing them. Use the implementation tracker for the current evidence and pending decisions.
