@@ -4,12 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Personal OS</title>
+  <link rel="icon" href="data:,">
   <style>
     :root {
       color-scheme: dark;
       --color-text: #f7f8ff;
       --color-secondary: #b9c8e4;
       --color-surface: #0b1430;
+      --color-surface-raised: #182649;
+      --color-action-hover: #22355f;
+      --color-action-pressed: #13203d;
       --color-border: rgb(185 200 228 / 20%);
       --color-accent: #ffd481;
       --color-wallpaper: #202968;
@@ -26,6 +30,10 @@
       --space-group: 1.25rem;
       --page-gutter: clamp(1rem, 4vw, 3rem);
       --workspace-inset: clamp(2rem, 5vw, 4.5rem);
+      --panel-inset: clamp(1rem, 3vw, 2rem);
+      --radius-control: 0.65rem;
+      --radius-surface: 1rem;
+      --shadow-surface: 0 1rem 2.5rem rgb(5 8 28 / 45%);
     }
 
     *,
@@ -37,6 +45,8 @@
     body {
       min-block-size: 100vh;
       min-block-size: 100svh;
+      display: flex;
+      flex-direction: column;
       margin: 0;
       color: var(--color-text);
       font: 1rem/var(--line-body) var(--font-sans);
@@ -80,7 +90,39 @@
       color: var(--color-secondary);
     }
 
+    main {
+      display: grid;
+      flex: 1;
+    }
+
+    main > [hidden] {
+      display: none;
+    }
+
+    button {
+      min-block-size: 2.75rem;
+      color: inherit;
+      font: inherit;
+      font-weight: var(--font-weight-emphasis);
+      background: var(--color-surface-raised);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-control);
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--color-action-hover);
+    }
+
+    button:active {
+      background: var(--color-action-pressed);
+    }
+
     .workspace {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--workspace-inset);
       padding-block: var(--workspace-inset);
     }
 
@@ -91,17 +133,192 @@
       line-height: var(--line-title);
       letter-spacing: -0.035em;
     }
+
+    .workspace-dock {
+      align-self: center;
+      max-inline-size: 100%;
+      padding: var(--space-compact);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-surface);
+      box-shadow: var(--shadow-surface);
+    }
+
+    @supports (backdrop-filter: blur(1px)) {
+      .workspace-dock {
+        background: rgb(11 20 48 / 88%);
+        backdrop-filter: blur(1rem);
+      }
+    }
+
+    .notes-launcher {
+      display: grid;
+      justify-items: center;
+      gap: var(--space-tight);
+      inline-size: min(100%, 6rem);
+      padding: var(--space-compact);
+      font-size: var(--font-label);
+    }
+
+    .notes-icon {
+      display: grid;
+      place-items: center;
+      inline-size: 2.5rem;
+      block-size: 2.5rem;
+      color: var(--color-surface);
+      background: var(--color-accent);
+      border-radius: var(--radius-control);
+    }
+
+    .notes-icon::before {
+      content: "";
+      inline-size: 1.125rem;
+      block-size: 0.875rem;
+      border-block: 2px solid currentColor;
+      background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+    }
+
+    .notes {
+      align-self: start;
+      inline-size: min(100%, 68rem);
+      min-inline-size: 0;
+      margin: var(--workspace-inset) auto;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-surface);
+      box-shadow: var(--shadow-surface);
+    }
+
+    .notes-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-compact) var(--space-group);
+      padding: var(--space-compact) var(--panel-inset);
+      border-block-end: 1px solid var(--color-border);
+    }
+
+    .notes-title {
+      margin: 0;
+      color: var(--color-accent);
+      font-size: 1.375rem;
+      font-weight: var(--font-weight-emphasis);
+      line-height: var(--line-title);
+    }
+
+    .back-button {
+      max-inline-size: 100%;
+      padding: var(--space-tight) var(--space-compact);
+      font-size: var(--font-label);
+    }
+
+    .notes-layout {
+      display: grid;
+      grid-template-columns: minmax(9rem, 1fr) minmax(0, 3fr);
+    }
+
+    .notes-list {
+      padding: var(--space-group) var(--panel-inset);
+      border-inline-end: 1px solid var(--color-border);
+    }
+
+    .notes-list h2 {
+      margin: 0;
+      color: var(--color-secondary);
+      font-size: var(--font-label);
+      font-weight: var(--font-weight-emphasis);
+    }
+
+    .notes-document {
+      display: grid;
+      place-content: center;
+      min-block-size: clamp(13rem, 48svh, 28rem);
+      padding: var(--workspace-inset) var(--panel-inset);
+      text-align: center;
+    }
+
+    .notes-document h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: var(--line-title);
+    }
+
+    .notes-document p {
+      margin: var(--space-tight) 0 0;
+      color: var(--color-secondary);
+    }
+
+    @media (max-width: 35rem) {
+      .notes-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .notes-list {
+        border-inline-end: none;
+        border-block-end: 1px solid var(--color-border);
+      }
+    }
   </style>
 </head>
 <body>
   <header class="top-bar">
     <div class="top-bar-content page-gutters">
       <span class="brand">Personal OS</span>
-      <span class="context">Workspace</span>
+      <span class="context" id="view-context">Workspace</span>
     </div>
   </header>
-  <main class="workspace page-gutters" aria-labelledby="workspace-title">
-    <h1 class="workspace-title" id="workspace-title">Workspace</h1>
+  <main class="page-gutters" aria-labelledby="workspace-title">
+    <div class="workspace" id="workspace-view">
+      <h1 class="workspace-title" id="workspace-title">Workspace</h1>
+      <div class="workspace-dock">
+        <button class="notes-launcher" id="notes-launcher" type="button">
+          <span class="notes-icon" aria-hidden="true"></span>
+          <span>Notes</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="notes" id="notes-view" hidden>
+      <header class="notes-header">
+        <h1 class="notes-title" id="notes-title" tabindex="-1">Notes</h1>
+        <button class="back-button" id="back-to-workspace" type="button">Back to Workspace</button>
+      </header>
+      <div class="notes-layout">
+        <div class="notes-list">
+          <h2>All notes</h2>
+        </div>
+        <div class="notes-document">
+          <h2>No notes yet</h2>
+          <p>Note creation is planned for a later milestone.</p>
+        </div>
+      </div>
+    </div>
   </main>
+  <script>
+    const main = document.querySelector("main");
+    const viewContext = document.getElementById("view-context");
+    const workspace = document.getElementById("workspace-view");
+    const notes = document.getElementById("notes-view");
+    const workspaceHeading = document.getElementById("workspace-title");
+    const notesHeading = document.getElementById("notes-title");
+    const launcher = document.getElementById("notes-launcher");
+    const back = document.getElementById("back-to-workspace");
+
+    function showView(openNotes) {
+      workspace.hidden = openNotes;
+      notes.hidden = !openNotes;
+
+      const heading = openNotes ? notesHeading : workspaceHeading;
+      main.setAttribute("aria-labelledby", heading.id);
+      viewContext.textContent = heading.textContent;
+
+      const focusTarget = openNotes ? notesHeading : launcher;
+      focusTarget.focus();
+    }
+
+    launcher.addEventListener("click", () => showView(true));
+    back.addEventListener("click", () => showView(false));
+  </script>
 </body>
 </html>
