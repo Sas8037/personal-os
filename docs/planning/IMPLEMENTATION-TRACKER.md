@@ -2,13 +2,13 @@
 
 ## Timeline and next task
 
-**Current position.** M1 has a published inline Workspace → empty Notes → Workspace round trip. The owner accepted the recorded environment, preview and scaffold checks. Frontend checkpoint acceptance follows verification of the split, and full M1 delivery remains open. [Published round trip](https://github.com/Sas8037/personal-os/commit/e7b0610191bd2e4085cf351f800cf90d79c1bb58) · [Accepted M1 progress](#accepted-m1-progress).
+**Current position.** M1 has a published inline Workspace → empty Notes → Workspace round trip. The owner selected React, TypeScript and Vite for the M1 frontend migration. Keep the current preview available while the replacement is built and verified. Frontend checkpoint acceptance and full M1 delivery remain open. [Published round trip](https://github.com/Sas8037/personal-os/commit/e7b0610191bd2e4085cf351f800cf90d79c1bb58) · [Accepted M1 progress](#accepted-m1-progress).
 
-**Next proposed task.** Prepare the loopback preview to serve the browser host and its Workspace and Notes assets. Then add the companion files through separate tasks and switch the entry point together in one final change. Keep the current round trip working at every revision and gather final frontend acceptance evidence after the cutover. [Frontend implementation](#5-m1-frontend-implementation) · [Preview prerequisite](#loopback-preview-prerequisite) · [Frontend acceptance](#first-m1-frontend-checkpoint).
+**Next proposed implementation file.** Add repository-root `package.json` for one frontend build, with compatible package versions and a supported Node/npm target agreed first. Windows Node/npm availability remains a setup dependency. Use a local candidate until the production build passes browser checks and the Pages cutover is separately authorized. [Frontend implementation](#5-m1-frontend-implementation) · [Preview prerequisite](#loopback-preview-prerequisite) · [Frontend acceptance](#first-m1-frontend-checkpoint).
 
 | Stage | What follows or can proceed in parallel | Acceptance or review |
 | --- | --- | --- |
-| [M1 — Workspace and empty Notes](#m1--workspace-and-empty-notes) | Prepare the preview and migrate the working frontend to separate files. Backend contract and runtime assessment can proceed alongside the frontend work when authorized. Integrate after both are runnable, then verify delivery. | [M1 acceptance summaries](#8-workstream-acceptance-summaries) |
+| [M1 — Workspace and empty Notes](#m1--workspace-and-empty-notes) | Build and verify the React, TypeScript and Vite frontend while keeping the inline preview available. Backend contract and runtime assessment can proceed alongside the frontend work when authorized. Integrate after both are runnable, then verify delivery. | [M1 acceptance summaries](#8-workstream-acceptance-summaries) |
 | [M2 — Session writing](#10-m2-session-writing) | A usable Workspace and Notes entry point and agreed interaction direction support in-memory creation and editing. | [M2 acceptance](#m2-session-writing) · [CP1](#cp1--before-persistence-implementation) |
 | [M3 — Reliable saving](#11-m3-reliable-saving) | Begin persistence implementation after M2 and the CP1 review. Verify save, retry and reopening after the defined full restart. | [M3 acceptance](#m3-reliable-saving) · [CP2](#cp2--before-export-and-restore-implementation) |
 | [M4 — Backup and restore](#12-m4-backup-and-restore) | After M3 and the CP2 review, verify versioned export, restore into a verified empty store and preservation after failed imports. | [M4 acceptance](#m4-backup-and-restore) |
@@ -20,7 +20,7 @@
 
 The [first frontend checkpoint](#first-m1-frontend-checkpoint) covers the Workspace and Notes round trip. [Full M1 delivery](#8-workstream-acceptance-summaries) also requires the read-only synthetic Notes API, local integration and verified delivery.
 
-1. Prepare the [local preview](#4-development-environment-and-local-web-preview) for the [frontend split](#m1-frontend-split), then verify the round trip on the split structure.
+1. Reuse the [local preview evidence](#4-development-environment-and-local-web-preview) as the baseline for the [frontend migration](#m1-frontend-split), then verify the round trip from the production candidate.
 2. When authorized, assess the [backend contract and runtime](#be-01--define-the-first-responsibility) in parallel (BE-01–03). Use the owner’s decisions to scope the endpoint implementation (BE-04) and verify it independently (BE-06).
 3. Start [local integration](#be-05--integrate-the-frontend) after the frontend round trip and endpoint run separately. Use [BE-06](#be-06--verify-reliability) for integrated evidence before live verification.
 4. Use the [hosted HTTPS API checks](#be-07--prepare-backend-hosting) and [Pages preparation and publication](#7-github-pages-preparation-and-publication) for the final Actions artifact and authorized delivery. Review the [M1 acceptance summaries](#8-workstream-acceptance-summaries) alongside the recorded evidence.
@@ -29,7 +29,7 @@ The [first frontend checkpoint](#first-m1-frontend-checkpoint) covers the Worksp
 
 **Read-only baseline check (ENV-01–03 and M1-01).** Verify repository identity, revision and existing work before editing. Reuse the reported Windows PowerShell and Chrome evidence where it still applies. Recheck the saved scaffold, relevant tools and current port availability before an authorized run.
 
-See the [local preview smoke test](#local-preview-smoke-test) and [accepted M1 progress](#accepted-m1-progress) for the existing evidence. Follow the [loopback preview prerequisite](#loopback-preview-prerequisite) for the split.
+See the [local preview smoke test](#local-preview-smoke-test), [asset-capable loopback evidence](#asset-capable-loopback-preview-evidence) and [accepted M1 progress](#accepted-m1-progress). Follow the [loopback preview prerequisite](#loopback-preview-prerequisite) for production build verification.
 
 #### ENV-01 — Inspect the environment
 
@@ -84,40 +84,34 @@ Recheck structural steps where newly connected interactions affect them. Demonst
 
 #### M1 frontend split
 
-Preserve the Workspace identity, top bar, wallpaper and current launch and return behavior as the files move. Keep each source change to one file. The browser host composes Notes through its view module and owns navigation across views. Notes supplies its heading, empty state and native return control. [Repository ownership blueprint](../../README.md#ownership-and-dependency-boundaries).
+**Owner decision.** Use React, TypeScript and Vite for one cohesive browser build. Keep the Workspace identity, top bar, wallpaper, native Notes launcher and Back to Workspace control. The browser host owns the two-view state, landmark naming and focus transfer. Notes owns the empty view and exposes a return action to the host. Use React for rendering and keep the view switch independent of routing infrastructure (M1-06.7). Session editing remains M2, reliable saving remains M3, and backup and restore remain M4. [Repository ownership blueprint](../../README.md#ownership-and-dependency-boundaries).
 
-| File | Responsibility |
+| Proposed source | Responsibility |
 | --- | --- |
-| `apps/web/index.html` | Browser entry point, semantic Workspace markup and mounting point for Notes. |
-| `apps/web/styles/workspace.css` | Shared visual tokens, wallpaper, top bar, launcher, gutters and Workspace layout. |
-| `apps/web/src/main.js` | App startup, view switching, landmark naming, keyboard focus transfer and restoration. |
-| `apps/notes/view.js` | Notes view, empty state and native Back to Workspace control. |
-| `apps/notes/notes.css` | Notes layout and styling. |
+| Repository-root `package.json` | One private npm project for the frontend, with compatible React, React DOM, TypeScript, Vite, the Vite React plugin and React type declarations. |
+| `tsconfig.json` and `vite.config.ts` | Type-check the frontend sources and produce a static artifact from both HTML entry paths with the Pages base `/personal-os/`. Scope each file separately. |
+| `apps/web/index.html` and `apps/web/src/main.tsx` | Mount one React root and wire startup, the two views, landmark naming, and focus transfer and restoration. Connect the candidate HTML after the host and views are ready. |
+| `apps/web/src/Workspace.tsx` and `apps/web/styles/workspace.css` | Workspace markup, launcher, shared tokens, wallpaper, bar and layout. |
+| `apps/notes/src/Notes.tsx` and `apps/notes/notes.css` | Notes empty view, native Back to Workspace control and Notes layout. |
 
 ##### Loopback preview prerequisite
 
-Scope a separate preview task before switching the entry point. The established Windows listener serves the inline page from `apps/web`. Prepare a loopback-only static preview on `127.0.0.1:8765` that maps repository-relative request paths to the root redirect, browser entry point and four companion assets. The intended local entry URLs are `http://127.0.0.1:8765/` and `http://127.0.0.1:8765/apps/web/index.html`. The local `/index.html` should also open Workspace through the root redirect, as required by M1-15.1. Serve the intended preview files, use the appropriate HTML, CSS and JavaScript content types, and verify that shutdown releases the port.
+The [Windows loopback run](#asset-capable-loopback-preview-evidence) verified the current inline app and temporary assets. Use that result as a baseline. The production candidate needs its own loopback verification against the compiled HTML, JavaScript and CSS under the Pages project prefix. Use `127.0.0.1:8765` after confirming the port is free. [Vite public base path](https://vite.dev/guide/build#public-base-path).
 
-| Asset | Reference from its consumer | Local request path | Pages request path |
-| --- | --- | --- | --- |
-| Workspace CSS | `./styles/workspace.css` from `apps/web/index.html` | `/apps/web/styles/workspace.css` | `/personal-os/apps/web/styles/workspace.css` |
-| Notes CSS | `../notes/notes.css` from `apps/web/index.html` | `/apps/notes/notes.css` | `/personal-os/apps/notes/notes.css` |
-| Host module | `./src/main.js` from `apps/web/index.html` | `/apps/web/src/main.js` | `/personal-os/apps/web/src/main.js` |
-| Notes view module | `../../notes/view.js` from `apps/web/src/main.js` | `/apps/notes/view.js` | `/personal-os/apps/notes/view.js` |
+The owner reports a Linux trial as feasibility evidence. The [runtime check](#react-migration-feasibility-and-runtime) records its limits and the Windows result. Select a supported Node/npm environment and a compatible set of package versions before dependency setup. Confirm the intended native Windows commands with `node --version` and `npm.cmd --version` if Windows is selected. Installation or environment changes require their own authorization. [Vite runtime requirements](https://vite.dev/guide/).
 
 ##### Single-file migration order
 
-1. Add `apps/web/styles/workspace.css`. Verify the shared foundations and Workspace rules, and check that the asset is served as CSS.
-2. Add `apps/notes/notes.css`. Verify the Notes layout rules and that the asset is served as CSS.
-3. Add `apps/notes/view.js`. Verify the Notes view, heading, accurate empty state and native return control in isolation.
-4. Add `apps/web/src/main.js`. Verify module resolution and the host wiring for mount, launch, return, landmark names and focus against the prepared view.
-5. After verifying and publishing the four companion files, change only `apps/web/index.html` to load the shared CSS before the Notes CSS, start the host as a browser module and use the composed Notes view. Remove the replaced inline styling, Notes markup and navigation in that same change. Keep the root Pages redirect and test the complete round trip before publishing the cutover.
-
-The first four source tasks leave the working inline entry point active. Confirm the live round trip at each published revision. Before cutover, request each prepared asset at its listed local and Pages path and verify HTTP 200 and the expected content type. Keep launch and return together at cutover. Each implementation task requires separate authorization.
+1. Start with repository-root `package.json` only. Confirm the agreed runtime and compatible dependency versions, and review the manifest and proposed type-check and build scripts. The manifest prepares the build. Dependency installation and lockfile generation belong to separate tasks.
+2. Define generated-output handling under ENV-04 before dependency or build commands write files. Scope `.gitignore`, `package-lock.json`, `tsconfig.json` and `vite.config.ts` separately. Configure the existing root redirect and `apps/web/index.html` as the two HTML entries for one build. Inspect the proposed `dist/` layout and `/personal-os/` asset base. [Vite multi-page builds](https://vite.dev/guide/build#multi-page-app).
+3. Prepare the Workspace and Notes components and styles in individual source tasks, followed by the React host. In the local candidate, connect the browser entry point after the host and views are ready. Keep launch and return functional together. Keep the currently published inline preview and root redirect available while the candidate is assembled.
+4. Verify the production candidate before authorizing Pages cutover. Keep migration work local while files or checks are incomplete, and keep any workflow, settings or deployment changes separately scoped. Standing tracker publication covers the routine rebuild of the existing preview. The migration cutover requires its own authorization.
 
 ##### Verify the cutover
 
-Run M1-11–15 and ENV-03.5 against the split frontend on the authorized loopback preview, using 1440 × 900 and 390 × 844 CSS pixels. At the local and live root and direct app URLs, verify HTTP 200 for each intended CSS and module request with the correct content type, and check Console and Network for failed imports or unexpected requests. On Pages, open `https://sas8037.github.io/personal-os/` and `https://sas8037.github.io/personal-os/apps/web/index.html`, verify the redirect and refresh, and repeat the pointer and keyboard round trips, including focus, landmark naming and hidden view behavior. Stop the local preview and confirm port 8765 is free. Rerun affected checks after any separately authorized correction. Present the resulting evidence for owner review of the frontend checkpoint.
+1. In the authorized build environment, verify Node/npm versions, run `npm ci` from the reviewed lockfile, then run the planned `npm run typecheck` (`tsc --noEmit`) and `npm run build` (`vite build`). Inspect `dist/index.html`, `dist/apps/web/index.html` and the referenced generated assets. The output should contain the intended static frontend files. [Vite TypeScript guidance](https://vite.dev/guide/features.html#typescript).
+2. Serve the production output over loopback under `/personal-os/`. Test the root redirect, direct app URL and refresh. Run M1-11–15 and ENV-03.5 with pointer and keyboard at 1440 × 900 and 390 × 844 CSS pixels. Check visible focus, landmark naming and hidden-view behavior. Inspect Console and Network, including HTTP status, content types and the generated asset URLs under the project base. Stop the preview and confirm port release.
+3. Present the successful production and browser evidence, exact artifact, destination and withdrawal plan for separate cutover authorization. After an authorized cutover, verify the deployed revision and repeat the round trip at `https://sas8037.github.io/personal-os/` and `https://sas8037.github.io/personal-os/apps/web/index.html`, including the redirect, direct refresh and generated assets. Review frontend checkpoint acceptance separately from full M1 delivery, which still includes the read-only API and its live integration. [Vite Pages deployment guidance](https://vite.dev/guide/static-deploy.html#github-pages).
 
 #### Visual direction for M1
 
@@ -351,7 +345,7 @@ Carry the color, typography and surface treatment into the Workspace → Notes �
 
 #### BE-05 — Integrate the frontend
 
-**Frontend integration tasks.** Once the split frontend and the API run independently, plan a runnable integration covering the address, request, loading, response validation, empty state, error, retry and leaving Notes during a request. Use the [frontend file boundaries](#m1-frontend-split) to scope each source or configuration change separately and preserve working behavior between revisions.
+**Frontend integration tasks.** Once the migrated frontend and the API run independently, plan a runnable integration covering the address, request, loading, response validation, empty state, error, retry and leaving Notes during a request. Use the [frontend file boundaries](#m1-frontend-split) to scope each source or configuration change separately and preserve working behavior between revisions.
 
 **Expected result.** The frontend uses the API through focused interfaces and shows accurate loading, empty and error states with usable return navigation.
 
@@ -1103,8 +1097,8 @@ Use this checklist to order implementation, verify running results and reference
 
 - Development environment and local HTTP preview support M1. Recheck ENV-01 and ENV-02 and confirm the entry point in M1-01.1 through M1-01.4 before starting the server in ENV-03.1. After startup, run M1-01.5 and ENV-03.2 through ENV-03.4 against the entry page. Reuse the preview for frontend work while the full ENV-03 result is pending.
 - Use 1440 × 900 and 390 × 844 CSS pixels for the first frontend checkpoint. Record the verification browser and version. Complete ENV-03.5 after both views are reachable through the running launch and return flow.
-- Preserve the working launch (M1-09) and return (M1-10) together through the [frontend split](#m1-frontend-split). Treat companion files as preparation until the entry point connects them in a runnable cutover. Verify M1-05.5, M1-06.4 through M1-06.6, M1-09.6 and M1-10.5 against the complete flow after cutover.
-- The first M1 frontend checkpoint opens Personal OS to Workspace, launches Notes into an empty view and returns to Workspace. `apps/web/index.html` remains the browser entry point for dependency-free HTML, CSS and minimal JavaScript organized under the [frontend file boundaries](#m1-frontend-split). [Adopted M1 boundary](TASKS-AND-IMPROVEMENTS.md#m1--workspace-and-empty-notes-view).
+- Preserve the working launch (M1-09) and return (M1-10) together through the [frontend migration](#m1-frontend-split). Prepare the local candidate before changing the public preview. Verify M1-05.5, M1-06.4 through M1-06.6, M1-09.6 and M1-10.5 against the complete production flow before cutover, then repeat the live checks after authorized publication.
+- The first M1 frontend checkpoint opens Personal OS to Workspace, launches Notes into an empty view and returns to Workspace. `apps/web/index.html` is the current inline entry point and remains the direct app path in the [React, TypeScript and Vite migration](#m1-frontend-split). [Adopted M1 boundary](TASKS-AND-IMPROVEMENTS.md#m1--workspace-and-empty-notes-view).
 - Complete M1 delivery adds a minimal read-only API returning a synthetic empty Notes collection, local frontend/API verification, passing GitHub Actions checks and an inspected frontend artifact, and verified live GitHub Pages delivery connected to a separately hosted HTTPS API. The empty collection is integration scaffolding. Editing, persistence, reliable saving and data recovery belong to the [broader first functional workflow](../../README.md#first-functional-milestone).
 - Group order describes the intended sequence within each workstream. Follow explicit substep prerequisites across groups. Dependencies apply where the selected workflow, artifact or check requires them. Later groups do not authorize selecting tools, creating infrastructure or executing commands. The [M2 session-writing checklist](#10-m2-session-writing), [M3 reliable-saving checklist](#11-m3-reliable-saving) and [M4 backup and restore checklist](#12-m4-backup-and-restore) detail the proposed scope for those milestones. Add implementation detail for M5–M13 when the relevant workflow, dependencies and acceptance criteria are sufficiently defined. Follow the timing and separate owner authorization requirements recorded for CP1–CP4. [Project-wide checkpoints](TASKS-AND-IMPROVEMENTS.md#project-wide-checkpoints).
 - **Open decisions.** See the [visual direction](#visual-direction-for-m1) and [tested local preview arrangement](#local-preview-smoke-test). Supported environments beyond this checkpoint remain open. Backend runtime, source file, API contract and retry behavior, hosting provider, cost, availability, exposure, Pages source, deployment method, trigger and approval arrangement remain unresolved. Resolve each before its affected task. [Preview and unresolved decisions](TASKS-AND-IMPROVEMENTS.md#preview-and-unresolved-decisions).
@@ -1146,6 +1140,17 @@ The storage approach, restart procedure, competing-write policy and treatment of
 #### Local preview smoke test
 
 **Reported smoke-test evidence.** At `819cd3bd1676b9e16c74e1c89ff3aef7d8cb7924`, Codex reported serving the existing `apps/web/index.html` from `C:\Users\saul.saavedra\personal-os\apps\web` with the approved Windows PowerShell `TcpListener` block, run unchanged via `Start-Job`. It bound only to `127.0.0.1:8765` without forwarding. In Chrome `158.0.8127.37`, `http://127.0.0.1:8765/` and `/index.html` returned HTTP 200, matched the saved scaffold and refreshed successfully. The Workspace fit at 1440 × 900 and 390 × 844 CSS pixels. Console and Network showed no warnings, errors, failed requests or unexpected requests. The browser requested the document and the favicon, which returned HTTP 204. The listener released the port after each stop, and restart restored browser access. The accepted smoke-test steps and their evidence limits are recorded in [Accepted M1 progress](#accepted-m1-progress). ENV-03.5 remains open until both views work through launch and return.
+
+#### Asset-capable loopback preview evidence
+
+**Tested on December 4, 2026.** At [`3edfc82`](https://github.com/Sas8037/personal-os/commit/3edfc829f0da8e3b42fb6c2c2386cb280a4e5215), PowerShell 5.1 bound only to `127.0.0.1:8765`. Chrome 158 verified the existing root redirects from `/` and `/index.html`, direct app refresh, and the Workspace → empty Notes → Workspace pointer and keyboard journey at 1440 × 900 and 390 × 844. The HTML responses were HTTP 200. Console and Network showed no application errors. Chrome made an incidental favicon request during one redirect.
+
+Temporary fixtures served `/apps/web/styles/workspace.css` and `/apps/notes/notes.css` as `text/css`, and `/apps/web/src/main.js` and `/apps/notes/view.js` as `text/javascript`, all with HTTP 200. Both stylesheets applied and the fixture host imported `../../notes/view.js`. An unknown route and `/README.md` returned HTTP 404. Restarting without fixtures served the inline app, and shutdown released port 8765. Temporary files were removed and all eight repository files matched the starting inventory and bytes. This evidence covers the inline app and fixture routing. The migrated production artifact requires its own verification.
+
+#### React migration feasibility and runtime
+
+- **Owner-reported Linux trial.** The owner identified a Linux trial as feasibility evidence for React, TypeScript and Vite. Trial commands, versions, output and a revision were unavailable in the inspected project and handoffs. This supports proceeding with the plan. Reproduce production and browser checks for the actual Personal OS candidate.
+- **Verified Windows availability on December 4, 2026.** In Windows PowerShell 5.1, `Get-Command` and `where.exe` found neither `node.exe` nor `npm.cmd` on PATH. The checked common Node install paths and Windows uninstall entries also had no matching installation. The checked Windows environment cannot yet run the dependency or build commands. Select and separately authorize a supported runtime before those steps.
 
 #### Visual reference inspection
 
